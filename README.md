@@ -1,221 +1,498 @@
+<div align="center">
+
 # MarketPulse CRM
 
-**MarketPulse CRM** is an AI-powered B2B Sales and Marketing Intelligence Platform (inspired by Demandbase) built on the MERN stack. It unifies account intelligence, stakeholder management, website visitor telemetry, deterministic buying intent scoring, lead pipeline execution, account-based marketing (ABM) campaigns, follow-up tasks, and role-based access control inside a responsive Light/Dark Mode SaaS interface.
+**AI-Powered B2B Sales & Marketing Intelligence Platform**
 
-> **Current Status:** Complete local full-stack implementation tested against **local MongoDB** (`127.0.0.1:27017/marketpulse`). **Not yet deployed.** MongoDB Atlas connectivity (`SSL alert number 80` intermittent TLS handshake failure on the current network) is still under investigation, so local MongoDB remains the active source of truth.
+[![React](https://img.shields.io/badge/React-18.3-61DAFB?logo=react&logoColor=white)](https://react.dev/)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18.0-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Express](https://img.shields.io/badge/Express-4.21-000000?logo=express&logoColor=white)](https://expressjs.com/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose%208-47A248?logo=mongodb&logoColor=white)](https://mongoosejs.com/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-3.4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Recharts](https://img.shields.io/badge/Charts-Recharts%202.15-4F46E5)](https://recharts.org/)
+[![Gemini AI](https://img.shields.io/badge/AI-Gemini%20%2B%20Fallback-8B5CF6?logo=googlegemini&logoColor=white)](https://ai.google.dev/)
 
----
+<p>
+  <a href="#project-preview">Preview</a> •
+  <a href="#key-features">Features</a> •
+  <a href="#ai-integration">AI Workflow</a> •
+  <a href="#dashboard-analytics--graphs">Analytics</a> •
+  <a href="#system-architecture">Architecture</a> •
+  <a href="#database-design">Database</a> •
+  <a href="#installation--setup">Setup</a>
+</p>
 
-## Table of Contents
+> **Project Status:** Complete local full-stack MERN implementation verified against **local MongoDB** (`127.0.0.1:27017/marketpulse`).  
+> **Not yet deployed.** Live Google Gemini API generation is **not yet verified** (`GEMINI_API_KEY` is unconfigured in the local test environment; deterministic fallback is active and verified). MongoDB Atlas TLS `SSL alert number 80` connectivity is still under investigation.
 
-1. [Project Overview](#1-project-overview)
-2. [Problem Statement](#2-problem-statement)
-3. [Project Objectives](#3-project-objectives)
-4. [Key Features](#4-key-features)
-5. [AI-Powered Capabilities](#5-ai-powered-capabilities)
-6. [Technology Stack](#6-technology-stack)
-7. [Architecture](#7-architecture)
-8. [Authentication & JWT](#8-authentication--jwt)
-9. [Role-Based Access Control (RBAC)](#9-role-based-access-control-rbac)
-10. [API Feature Overview](#10-api-feature-overview)
-11. [Light & Dark Mode](#11-light--dark-mode)
-12. [Responsive Design](#12-responsive-design)
-13. [Project Folder Structure](#13-project-folder-structure)
-14. [Installation Requirements](#14-installation-requirements)
-15. [Local Setup Instructions](#15-local-setup-instructions)
-16. [Environment Variable Setup](#16-environment-variable-setup)
-17. [Startup, Build & Lint Commands](#17-startup-build--lint-commands)
-18. [AI Integration & Deterministic Fallback](#18-ai-integration--deterministic-fallback)
-19. [Security Considerations](#19-security-considerations)
-20. [Current Project Status](#20-current-project-status)
-21. [Known Limitations](#21-known-limitations)
-22. [Future Improvements](#22-future-improvements)
-23. [Screenshots](#23-screenshots)
-24. [Author Information](#24-author-information)
+</div>
 
 ---
 
-## 1. Project Overview
+## Project Preview
 
-MarketPulse CRM enables B2B revenue teams—Admins, Sales Managers, Marketing Managers, and Sales Representatives—to track target companies, link decision-maker contacts, capture visitor engagement signals, prioritize sales opportunities across a 7-stage pipeline, enroll target accounts into ABM campaigns, and leverage AI-assisted summaries, search, recommendations, and campaign drafting.
+All screenshots below were captured directly from the live **MarketPulse CRM** application (`1440×900` desktop viewport) running locally with React, Express, and MongoDB.
 
-## 2. Problem Statement
+### Executive Dashboard — Light & Dark Mode
 
-Early-stage and growing B2B teams often spread account profiles, contacts, website visitor intent signals, outbound campaigns, and follow-up tasks across disconnected tools. Without a centralized platform linking engagement signals to accounts, leads, and campaigns, teams struggle to prioritize high-intent buyers and enforce clean role-based workflows.
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/dashboard-light.png" alt="MarketPulse Executive Dashboard in Light Mode" width="100%" /><br />
+      <sub><b>Dashboard Overview (Light Mode)</b> — Live MongoDB KPI cards &amp; empty-state-safe charts</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/dashboard-dark.png" alt="MarketPulse Executive Dashboard in Dark Mode" width="100%" /><br />
+      <sub><b>Dashboard Overview (Dark Mode)</b> — Adaptive theme tokens &amp; Recharts palettes</sub>
+    </td>
+  </tr>
+</table>
 
-## 3. Project Objectives
+### Analytics & Charts
 
-- Build a cohesive, maintainable full-stack B2B CRM using React, Vite, Tailwind CSS, Node.js, Express, and MongoDB/Mongoose.
-- Implement secure JWT authentication, `bcryptjs` password hashing, and multi-role RBAC across both UI and REST API layers.
-- Provide deterministic buying intent scoring and optional Google Gemini AI workflows with reliable offline/error fallbacks.
-- Deliver a responsive SaaS interface supporting both Light and Dark Mode with zero-flash theme persistence.
-- Maintain clear architecture, validation, referential integrity, and documentation suitable for academic evaluation and engineering portfolios.
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/dashboard-charts-light.png" alt="Dashboard Charts in Light Mode" width="100%" /><br />
+      <sub><b>Analytics Grid (Light Mode)</b> — Industry distribution &amp; modular chart states</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/dashboard-charts-dark.png" alt="Dashboard Charts in Dark Mode" width="100%" /><br />
+      <sub><b>Analytics Grid (Dark Mode)</b> — High-contrast dark surface visualization</sub>
+    </td>
+  </tr>
+</table>
 
-## 4. Key Features
+### AI-Powered Workflows
 
-- **Executive Analytics Dashboard:** Live MongoDB KPI cards (`Total Companies`, `Total Contacts`, `Active Leads`, `Active Campaigns`), Recharts visualizations (`Lead Generation Trend`, `Leads by Status`, `Companies by Industry`, `Campaign Performance`, `High-Intent Companies`, `Sales Representative Performance`), operational feeds, and graceful empty/loading/error states.
-- **Companies & Account Profiles:** Full CRUD, search, industry/location/size/status filters, sorting, pagination, linked Contacts/Leads/Activities/Tasks panels, and intent score recalculation (`POST /api/companies/:id/recalculate-intent`).
-- **Contacts Directory:** Full CRUD linked to companies with department/company filters, search, and detail view modal.
-- **Leads Pipeline:** 7-stage pipeline (`New`, `Contacted`, `Qualified`, `Proposal`, `Negotiation`, `Converted`, `Lost`), stage quick-filter pills, priority/source filters, linked Company & Contact records, and detail modal.
-- **Visitor Activities:** Live visitor event tracking (`Pricing View`, `Demo Request`, `Page Visit`, `Whitepaper Download`, `Webinar Attendance`, `Email Click`) with both **Table** and **Timeline** views plus type/impact filters.
-- **Campaigns & Account Enrollment:** Full Campaign CRUD with date validation and a dedicated Campaign Details page supporting multi-select company enrollment, duplicate prevention (`409`), removal confirmation, and target count synchronization.
-- **Follow-up Tasks:** Full CRUD with priority/status filters and inline status updates (`PATCH /api/tasks/:id/status`).
-- **Notifications:** Owner-scoped notifications with All/Unread/Read tabs, type filtering, unread badge counts in Navbar/Sidebar, mark-read, mark-all-read, and delete actions.
-- **Admin User Management:** Paginated user directory with search, role/status filters, user creation/editing, self-demotion/self-deletion protection, and referential-integrity delete checks.
-- **Profile & Password Management:** Dynamic signed-in user identity across Sidebar, Navbar, Dashboard greeting, and `/profile`, plus profile updates and authenticated password changes (`PUT /api/users/change-password`).
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/company-ai-summary-light.png" alt="Company Details with AI Account Summary and Buying Intent Score" width="100%" /><br />
+      <sub><b>AI Account Summary &amp; Intent Breakdown</b> — Verified deterministic fallback &amp; 4-bucket score</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/ai-sales-assistant-dark.png" alt="AI Sales Assistant Modal in Dark Mode" width="100%" /><br />
+      <sub><b>AI Sales Assistant (Dark Mode)</b> — Contextual next steps &amp; deal strategy</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/ai-search-dark.png" alt="Natural Language Global Search Overlay" width="100%" /><br />
+      <sub><b>Natural Language Global Search (<code>⌘K</code> / <code>Ctrl+K</code>)</b> — Instant cross-module query</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/ai-campaign-generator-light.png" alt="AI Campaign Generator Modal" width="100%" /><br />
+      <sub><b>AI Campaign Generator</b> — Structured multi-channel ABM draft generation</sub>
+    </td>
+  </tr>
+</table>
 
-## 5. AI-Powered Capabilities
+### Core CRM Modules & Authentication
 
-| Feature | Endpoint | UI Location |
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/companies-dark.png" alt="Companies Directory in Dark Mode" width="100%" /><br />
+      <sub><b>Companies Directory (Dark Mode)</b> — Account profiles, filters &amp; intent badges</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/contacts-light.png" alt="Contacts Directory in Light Mode" width="100%" /><br />
+      <sub><b>Contacts Directory (Light Mode)</b> — Decision-makers linked to target accounts</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/users-admin-light.png" alt="Admin User Management Page" width="100%" /><br />
+      <sub><b>User Management (Admin Only)</b> — RBAC-protected directory &amp; lifecycle controls</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/login-light.png" alt="MarketPulse CRM Login Page" width="100%" /><br />
+      <sub><b>Authentication Portal</b> — JWT login with persistent Light/Dark Mode toggle</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## About the Project
+
+**MarketPulse CRM** is a full-stack B2B Sales and Marketing Intelligence Platform inspired by enterprise account-based platforms such as Demandbase. It was built as a 6th-semester B.Tech Computer Science Engineering project to demonstrate production-grade architecture, clean UI/UX, relational MongoDB modeling, role-based security, and resilient AI integration.
+
+### Problem It Solves
+
+Growing B2B revenue teams frequently scatter account data, decision-maker contacts, website visitor intent signals, outbound campaigns, and sales follow-ups across disconnected spreadsheets and point tools. Without linking those signals inside one workspace, teams struggle to identify high-intent buyers, coordinate Sales and Marketing handoffs, and protect sensitive administrative operations.
+
+MarketPulse CRM unifies the entire revenue lifecycle in a single application:
+
+- **Account & Stakeholder Tracking:** Structured company profiles linked to verified contacts.
+- **Engagement & Buying Intent:** Visitor activities aggregated into an explainable `0–100` intent score.
+- **Pipeline & Execution:** 7-stage lead tracking, ABM campaign enrollment, and follow-up tasks.
+- **AI Assistance with Safe Fallbacks:** Four AI-powered workflows designed around optional Google Gemini integration with deterministic offline fallbacks.
+
+---
+
+## Key Features
+
+| Module | What It Does |
+|---|---|
+| **Authentication & Profile** | JWT login/registration, `bcryptjs` hashing, dynamic signed-in user identity across Navbar/Sidebar/Dashboard, profile editing, and dedicated `PUT /api/users/change-password`. |
+| **Executive Dashboard** | Live MongoDB KPI cards (`Total Companies`, `Total Contacts`, `Active Leads`, `Active Campaigns`), 6 Recharts visualizations, operational feeds, and separate loading, error, and empty states. |
+| **Companies & Account Details** | Full CRUD, search, industry/location/size/status filters, sorting, pagination, linked Contacts/Leads/Activities/Tasks panels, and one-click intent recalculation (`POST /api/companies/:id/recalculate-intent`). |
+| **Contacts Directory** | Full CRUD linked to parent companies with department/company filters, search, and detail modal. |
+| **Leads Pipeline** | 7-stage pipeline (`New`, `Contacted`, `Qualified`, `Proposal`, `Negotiation`, `Converted`, `Lost`), stage quick-filter pills, priority/source filters, and linked Company/Contact records. |
+| **Visitor Activities** | Tracks `Pricing View`, `Demo Request`, `Page Visit`, `Whitepaper Download`, `Webinar Attendance`, and `Email Click` events with **Table** and **Timeline** views plus type/impact filters. |
+| **Campaigns & Account Enrollment** | Campaign CRUD with date validation and a dedicated Campaign Details page for multi-select company enrollment, duplicate prevention (`409`), removal confirmation, and target count sync. |
+| **Follow-up Tasks** | Full CRUD with assignee/priority/status filters and inline status updates (`PATCH /api/tasks/:id/status`). |
+| **Notifications** | Owner-scoped inbox with All/Unread/Read tabs, type filters, Navbar/Sidebar unread badges, mark-read, mark-all-read, and delete actions. |
+| **User Management (Admin)** | Paginated directory with search, role/status filters, user creation/editing, self-demotion/self-deletion guards, and referential-integrity delete protection. |
+| **AI Search (`⌘K` / `Ctrl+K`)** | Global navbar command search routing natural-language queries across companies, contacts, leads, and campaigns. |
+| **AI Sales Assistant** | Contextual deal strategy, objection handling, and next-step recommendations launched from the Leads page. |
+| **AI Campaign Generator** | Generates structured ABM campaign drafts (objective, channels, messaging, KPIs) directly from the Campaigns page. |
+| **AI Account Summary** | Synthesizes account firmographics, contacts, activities, campaigns, and intent signals into Opportunities, Risks, and Recommended Actions on Company Details. |
+| **Light & Dark Mode** | Zero-flash theme persistence (`marketpulse_theme` in `localStorage`) using Tailwind `darkMode: 'class'` and CSS custom properties (`--mp-*`), including theme-aware Recharts colors. |
+
+---
+
+## AI Integration
+
+MarketPulse CRM integrates **optional Google Gemini REST API calls** (`gemini-2.5-flash` by default, configurable via `GEMINI_MODEL`) through `server/services/aiService.js` and `server/controllers/aiController.js`.
+
+| AI Feature | Endpoint | UI Location |
 |---|---|---|
 | **AI Account Summary** | `POST /api/ai/account-summary/:companyId` | Company Details page |
 | **AI Sales Assistant** | `POST /api/ai/sales-assistant` | Leads page modal |
-| **Natural Language Global Search (`⌘K` / `Ctrl+K`)** | `POST /api/ai/search` | Top Navbar search bar |
+| **Natural Language Search** | `POST /api/ai/search` | Top Navbar (`⌘K` / `Ctrl+K`) |
 | **AI Campaign Generator** | `POST /api/ai/generate-campaign` | Campaigns page modal |
 
-All AI endpoints are JWT-authenticated, input-validated, rate-limited (`20` requests per `60s` per user), and backed by deterministic fallback responses.
+### AI Request & Fallback Workflow
 
-## 6. Technology Stack
+```mermaid
+flowchart LR
+    U["Authenticated User (React UI)"] -->|"JWT + Query / Entity ID"| API["Express /api/ai/*"]
+    API --> RL["Rate Limiter (20 req / 60s)"]
+    RL -->|"429 Too Many Requests"| U
+    RL -->|"Allowed"| VAL["Input Validation & MongoDB Context Fetch"]
+    VAL --> CHK{"GEMINI_API_KEY configured?"}
+    CHK -->|"Yes"| GEM["Google Gemini API (12s AbortController timeout)"]
+    GEM -->|"Valid JSON"| RES["Structured AI Response (source: gemini)"]
+    GEM -->|"Timeout / Error / Bad JSON"| FB["Deterministic Fallback Engine"]
+    CHK -->|"No"| FB
+    FB --> RES2["Structured Response (source: deterministic-fallback)"]
+    RES --> U
+    RES2 --> U
+```
+
+### Key Safeguards & Honest Status
+
+- **Deterministic Fallback:** When `GEMINI_API_KEY` is missing, invalid, or the upstream request fails/times out (12-second `AbortController` timeout), MarketPulse returns structured, data-backed responses built directly from MongoDB records (`source: "deterministic-fallback"`).
+- **Rate Limiting:** Every `/api/ai/*` endpoint enforces a sliding-window limit of **20 requests per 60 seconds per user**, returning HTTP `429` with a `Retry-After` header.
+- **Current Verification Status:** Live Google Gemini generation has **not yet been verified** end-to-end because `GEMINI_API_KEY` is not configured in the local environment. All four UI workflows and backend endpoints have been verified in **deterministic fallback** mode (as shown in the `company-ai-summary-light.png` screenshot above).
+
+---
+
+## Dashboard Analytics & Graphs
+
+The Executive Dashboard (`src/pages/dashboard/DashboardPage.jsx` + `src/components/dashboard/DashboardCharts.jsx`) renders **6 live Recharts visualizations** powered by `GET /api/dashboard/summary` and styled dynamically via `useChartTheme()`. An additional **7th weekly performance chart** renders on `CampaignDetailsPage.jsx`.
+
+| # | Chart Title | Component | Recharts Type | Data Fields |
+|---|---|---|---|---|
+| 1 | **Lead Generation Trend** | `MonthlyLeadGenerationChart` | `AreaChart` | `month`, `leads`, `qualified`, `converted` |
+| 2 | **Leads by Status** | `LeadsByStatusChart` | Donut `PieChart` | `status`, `count` |
+| 3 | **Companies by Industry** | `CompaniesByIndustryChart` | Vertical `BarChart` | `industry`, `count` |
+| 4 | **Campaign Performance** | `CampaignPerformanceChart` | Grouped `BarChart` | `shortName`, `enquiries`, `convertedLeads` |
+| 5 | **High-Intent Companies** | `HighIntentCompaniesChart` | Horizontal `BarChart` | `name`, `intentScore` (domain `0–100`) |
+| 6 | **Sales Representative Performance** | `SalesRepPerformanceChart` | Grouped `BarChart` | `rep`, `activeDeals`, `converted` |
+| 7 | **Campaign Weekly Performance** | `CampaignDetailsPage` | `BarChart` | `week`, `enquiries`, `conversions` |
+
+Each chart handles **loading**, **API error**, and **empty database** states independently so zero-record collections render clean informational placeholders instead of blank boxes.
+
+### Analytics Aggregation Pipeline
+
+```mermaid
+flowchart LR
+    DB[("MongoDB Collections<br/>(companies, leads, campaigns, users)")] --> AGG["dashboardController.js<br/>Aggregation Pipelines"]
+    ACT[("activities, campaign_accounts, leads")] --> INTENT["intentScoringService.js<br/>Weighted 0-100 Score"]
+    INTENT -->|"Updates Company.intentScore"| DB
+    AGG --> API["GET /api/dashboard/summary"]
+    API --> UI["DashboardPage.jsx"]
+    UI --> CHARTS["DashboardCharts.jsx<br/>(6 Recharts Visuals + useChartTheme)"]
+```
+
+### Deterministic Buying Intent Score (`server/services/intentScoringService.js`)
+
+Each company's `0–100` intent score is transparently summed across 4 capped buckets:
+
+| Scoring Bucket | Rule | Max Points |
+|---|---|---:|
+| **Activity History & Impact** | `High: 16`, `Medium: 9`, `Low: 4` per recorded activity | `45` |
+| **Recent Interactions (14d)** | `5` points per activity in the last 14 days | `20` |
+| **Campaign Engagement** | `Converted: 15`, `Enquired: 12`, `Engaged: 8`, `Targeted: 4`, `Opted Out: 0` | `15` |
+| **Lead Stage Progression** | `Converted: 20`, `Negotiation: 18`, `Proposal: 15`, `Qualified: 12`, `Contacted: 8`, `New: 5`, `Lost: 1` | `20` |
+| **Total Score** | Clamped `0–100` | **`100`** |
+
+---
+
+## System Architecture
+
+MarketPulse CRM follows a clean separation of concerns across React frontend, Express REST API, service layer, MongoDB persistence, and optional external AI.
+
+```mermaid
+flowchart TB
+    subgraph Client["Frontend — React 18 + Vite + Tailwind CSS"]
+        UI["15 App Routes & Pages<br/>(src/pages/*)"]
+        CTX["ThemeContext & AuthContext"]
+        SVC["apiClient.js + 11 Domain Services"]
+        UI --> CTX
+        UI --> SVC
+    end
+
+    subgraph Server["Backend — Node.js + Express 4"]
+        MW["Middleware<br/>(CORS • Rate Limit • JWT authenticate • RBAC authorize)"]
+        CTRL["12 Controllers<br/>(server/controllers/*)"]
+        AI_SVC["aiService.js<br/>(Gemini + Fallback)"]
+        INT_SVC["intentScoringService.js<br/>(0-100 Weighted Score)"]
+        ERR["ApiError & errorHandler"]
+        MW --> CTRL
+        CTRL --> AI_SVC
+        CTRL --> INT_SVC
+        CTRL -.-> ERR
+    end
+
+    subgraph Data["Database — MongoDB"]
+        ODM["Mongoose 8<br/>(9 Normalized Schemas)"]
+        MONGO[("Local MongoDB<br/>127.0.0.1:27017/marketpulse")]
+        ODM --> MONGO
+    end
+
+    subgraph External["External Service (Optional)"]
+        GEMINI["Google Gemini REST API<br/>(gemini-2.5-flash)"]
+    end
+
+    SVC -->|"REST JSON + Bearer JWT"| MW
+    CTRL --> ODM
+    AI_SVC -.->|"HTTPS when GEMINI_API_KEY set"| GEMINI
+```
+
+---
+
+## Technology Stack
 
 | Layer | Technologies |
 |---|---|
-| **Frontend** | React 18, Vite 7, Tailwind CSS 3, React Router DOM 7, Recharts 2, Lucide React |
-| **Backend** | Node.js (ES Modules), Express 4, `jsonwebtoken`, `bcryptjs`, `cors`, `dotenv` |
-| **Database** | MongoDB & Mongoose 8 (9 normalized collections) |
-| **AI (Optional)** | Google Gemini REST API (`gemini-2.5-flash` default) with deterministic fallback |
-| **Code Quality** | ESLint 9 (flat config covering both `src/` and `server/`) |
+| **Frontend** | React `18.3`, React Router DOM `7.2`, Tailwind CSS `3.4`, Recharts `2.15`, Lucide React `0.475`, Vite (`@vitejs/plugin-react` `4.3`) |
+| **Backend** | Node.js (`>= 18.0.0`, ES Modules), Express `4.21`, `jsonwebtoken` `9.0`, `bcryptjs` `2.4`, `cors` `2.8`, `dotenv` `16.4` |
+| **Database** | MongoDB & Mongoose `8.10` (9 collections with indexes, schema validation, and delete guards) |
+| **AI (Optional)** | Google Gemini REST API (`gemini-2.5-flash` default) with built-in deterministic fallback |
+| **Quality & Tooling** | ESLint `9.21` (flat config), PostCSS `8.5`, Autoprefixer `10.4` |
 
-## 7. Architecture
+---
 
-### Frontend Architecture (`src/`)
-- **Routing & Guards:** `AppRoutes.jsx` organizes public routes (`AuthLayout`) and authenticated routes (`ProtectedRoute` → `DashboardLayout`). Admin-only `/users` is explicitly protected with `allowedRoles={['Admin']}`.
-- **State & Context:** `ThemeContext` manages Light/Dark mode (`marketpulse_theme`); `AuthContext` manages JWT session restoration, login/registration, profile updates, and clean explicit logout state.
-- **API Layer:** `src/services/apiClient.js` centralizes base URL configuration, Bearer token headers, JSON parsing, error normalization, and `401` session expiration handling; 11 domain service modules wrap all CRM and AI endpoints.
-- **Reusable Components:** Shared UI primitives (`src/components/common/`), `DataTable.jsx`, 6 `*FormModal.jsx` dialogs, `DashboardCharts.jsx`, `StatCard.jsx`, `IntentScoreBadge.jsx`, `Sidebar.jsx`, and `Navbar.jsx`.
+## Database Design
 
-### Backend Architecture (`server/`)
-- **MVC Layering:** `routes/` → `controllers/` → `models/` (+ `services/` for Gemini AI calls and deterministic intent scoring).
-- **Middleware:** `authenticate` (Bearer JWT verification), `authorize(...roles)` (RBAC), `createRateLimiter` (sliding-window memory limiter for auth & AI routes), `notFound`, and centralized `errorHandler` using `ApiError`.
-- **Configuration:** `server/config/env.js` loads and validates `server/.env` variables; `server/config/db.js` handles Mongoose connection lifecycle and status reporting.
+MarketPulse uses **9 normalized Mongoose models** exported from `server/models/index.js`:
 
-### Database Architecture (MongoDB / Mongoose)
-9 normalized collections using `ObjectId` references, schema-level enum/range validation, timestamps, and query indexes:
-- `users` (`User`)
-- `companies` (`Company`)
-- `contacts` (`Contact`)
-- `leads` (`Lead`)
-- `activities` (`Activity`)
-- `campaigns` (`Campaign`)
-- `campaign_accounts` (`CampaignAccount` — join collection preventing duplicate enrollments)
-- `tasks` (`Task`)
-- `notifications` (`Notification`)
+| Model | Collection | Primary Purpose |
+|---|---|---|
+| `User` | `users` | Authenticated platform users, roles, status, and bcrypt-hashed passwords (`select: false`). |
+| `Company` | `companies` | B2B target accounts, firmographics, status, and computed `intentScore` (`0–100`). |
+| `Contact` | `contacts` | Decision-makers and stakeholders linked to a parent `Company`. |
+| `Lead` | `leads` | Sales pipeline opportunities linked to `Company`, `Contact`, `Campaign`, and assigned `User`. |
+| `Activity` | `activities` | Website visitor telemetry and engagement events impacting intent scoring. |
+| `Campaign` | `campaigns` | ABM marketing campaigns with budgets, dates, channels, and status. |
+| `CampaignAccount` | `campaign_accounts` | Join collection linking `Campaign` ↔ `Company` with unique compound index preventing duplicates. |
+| `Task` | `tasks` | Follow-up action items assigned to users and optionally linked to CRM records. |
+| `Notification` | `notifications` | Owner-scoped alerts with read/unread state and entity references. |
 
-Delete operations enforce referential integrity (`409 Conflict` when dependent records exist) to prevent orphaned references or unintended cascading deletions. See [docs/database.md](docs/database.md) for full schema details.
+```mermaid
+erDiagram
+    USER ||--o{ LEAD : "assigned to"
+    USER ||--o{ TASK : "assigned / created"
+    USER ||--o{ NOTIFICATION : "receives"
+    COMPANY ||--o{ CONTACT : "has"
+    COMPANY ||--o{ LEAD : "generates"
+    COMPANY ||--o{ ACTIVITY : "records"
+    COMPANY ||--o{ CAMPAIGN_ACCOUNT : "enrolled in"
+    CAMPAIGN ||--o{ CAMPAIGN_ACCOUNT : "targets"
+    CAMPAIGN ||--o{ LEAD : "influences"
+    CONTACT ||--o{ LEAD : "associated with"
+    CONTACT ||--o{ ACTIVITY : "triggers"
+    LEAD ||--o{ TASK : "follow-up"
+    COMPANY ||--o{ TASK : "account task"
 
-## 8. Authentication & JWT
+    USER {
+        ObjectId _id PK
+        string name
+        string email UK
+        string role
+        string status
+    }
+    COMPANY {
+        ObjectId _id PK
+        string name
+        string industry
+        string size
+        number intentScore
+        string status
+    }
+    CONTACT {
+        ObjectId _id PK
+        ObjectId company FK
+        string name
+        string email
+        string department
+    }
+    LEAD {
+        ObjectId _id PK
+        ObjectId company FK
+        ObjectId contact FK
+        ObjectId assignedTo FK
+        ObjectId campaign FK
+        string stage
+        string priority
+    }
+    ACTIVITY {
+        ObjectId _id PK
+        ObjectId company FK
+        ObjectId contact FK
+        string activityType
+        string intentImpact
+    }
+    CAMPAIGN {
+        ObjectId _id PK
+        string name
+        string status
+        date startDate
+        date endDate
+    }
+    CAMPAIGN_ACCOUNT {
+        ObjectId _id PK
+        ObjectId campaign FK
+        ObjectId company FK
+        string engagementStatus
+    }
+    TASK {
+        ObjectId _id PK
+        ObjectId assignedTo FK
+        ObjectId company FK
+        ObjectId lead FK
+        string status
+        string priority
+    }
+    NOTIFICATION {
+        ObjectId _id PK
+        ObjectId recipient FK
+        string type
+        boolean isRead
+    }
+```
 
-- **Password Hashing:** `bcryptjs` hashes passwords inside a Mongoose `pre('save')` hook (`BCRYPT_SALT_ROUNDS`, default `10`). The `password` field uses `select: false` and is stripped from API responses via `sanitizeUser`.
-- **JWT Issuance & Verification:** `POST /api/auth/register` and `POST /api/auth/login` return signed JWTs (`JWT_SECRET`, `JWT_EXPIRES_IN`). Protected routes require `Authorization: Bearer <token>`.
-- **Tamper & Self-Registration Protection:** Self-registration as `Admin` is blocked (`403`). `PUT /api/auth/me` blocks `role`, `status`, and `password` changes (`403`). Password changes go strictly through `PUT /api/users/change-password`.
-- See [docs/authentication.md](docs/authentication.md) for details.
+Referential integrity is enforced before deleting records (`409 Conflict` when dependent entities exist), preventing orphaned references and unintended cascading deletes. See [docs/database.md](docs/database.md) for field-level schemas and indexes.
 
-## 9. Role-Based Access Control (RBAC)
+---
 
-### Available Roles & Permissions
+## Role-Based Access Control (RBAC)
+
+Authorization is enforced on **both** the Express backend (`authorize(...roles)`) and the React frontend (`<ProtectedRoute allowedRoles={...} />` + role-aware Sidebar/UI controls).
 
 | Capability | Admin | Sales Manager | Marketing Manager | Sales Representative |
 |---|:---:|:---:|:---:|:---:|
-| Read Dashboard, Companies, Contacts, Leads, Tasks, Campaigns, Activities | Yes | Yes | Yes | Yes |
-| Create / Edit Companies, Contacts, Leads, Tasks, Activities | Yes | Yes | Yes | Yes |
-| Delete Companies, Contacts, Leads, Tasks | Yes | Yes | No (`403`) | No (`403`) |
-| Create / Edit / Delete Campaigns & Enroll / Remove Accounts | Yes | Yes | Yes | No (`403`) |
-| View / Create / Edit / Delete Users (`/users`, `/api/users`) | Yes | No (`403`) | No (`403`) | No (`403`) |
-| Manage Own Notifications, Profile & Change Password | Yes | Yes | Yes | Yes |
+| Read Dashboard, Companies, Contacts, Leads, Tasks, Campaigns, Activities | ✅ | ✅ | ✅ | ✅ |
+| Create / Edit Companies, Contacts, Leads, Tasks, Activities | ✅ | ✅ | ✅ | ✅ |
+| Delete Companies, Contacts, Leads, Tasks | ✅ | ✅ | ❌ (`403`) | ❌ (`403`) |
+| Create / Edit / Delete Campaigns & Enroll / Remove Accounts | ✅ | ✅ | ✅ | ❌ (`403`) |
+| Access `/users` & Manage Users (`/api/users`) | ✅ | ❌ (`403`) | ❌ (`403`) | ❌ (`403`) |
+| Use AI Endpoints (`/api/ai/*`, rate-limited) | ✅ | ✅ | ✅ | ✅ |
+| Manage Own Notifications, Profile & Change Password | ✅ | ✅ | ✅ | ✅ |
 
-Both backend middleware (`authorize(...)`) and frontend UI controls/routes enforce these permissions.
+---
 
-## 10. API Feature Overview
+## Application Workflow
 
-All endpoints are mounted under `/api`:
+### Frontend Routes (`src/routes/AppRoutes.jsx`)
 
-| Route Group | Auth | Highlights |
+| Route | Access | Purpose |
 |---|---|---|
-| `/api/health` | Public | Service status, uptime, and database connectivity |
-| `/api/auth` | Public / JWT | `POST /register`, `POST /login`, `GET/PUT /me` (`/profile`), `GET /admin-check` |
-| `/api/companies` | JWT | CRUD, filtering/sorting/pagination, `POST /:id/recalculate-intent` |
-| `/api/contacts` | JWT | CRUD with company reference validation & delete guards |
+| `/` | Redirect | Redirects to `/dashboard` (unauthenticated visitors forward to `/login`). |
+| `/login`, `/register` | Public | Authentication portal inside `AuthLayout`. |
+| `/dashboard` | Authenticated | Executive KPIs, 6 Recharts visualizations, and operational feeds. |
+| `/companies`, `/companies/:id` | Authenticated | Account directory and Company Details with AI Summary & intent breakdown. |
+| `/contacts` | Authenticated | Decision-maker directory linked to companies. |
+| `/leads` | Authenticated | 7-stage sales pipeline with AI Sales Assistant modal. |
+| `/activities` | Authenticated | Visitor telemetry stream (Table & Timeline views). |
+| `/campaigns`, `/campaigns/:id` | Authenticated | ABM campaigns, AI Campaign Generator, and multi-select account enrollment. |
+| `/tasks` | Authenticated | Follow-up task tracker with inline status switching. |
+| `/notifications` | Authenticated | Owner-scoped alerts with read/unread filters. |
+| `/users` | **Admin Only** | User directory, creation, editing, role control, and deletion guards. |
+| `/profile` | Authenticated | Profile editor and secure Change Password form. |
+| `*` | Authenticated | `NotFoundPage` fallback route. |
+
+### Backend API Route Groups (`server/routes/index.js`)
+
+| Route Prefix | Auth | Highlights |
+|---|---|---|
+| `/api/health` | Public | Service health, uptime, and database status |
+| `/api/auth` | Public / JWT | `POST /register`, `POST /login`, `GET/PUT /me` |
+| `/api/companies` | JWT | CRUD, filters, pagination, `POST /:id/recalculate-intent` |
+| `/api/contacts` | JWT | CRUD with company reference checks & delete guards |
 | `/api/leads` | JWT | CRUD with company/contact/rep/campaign validation |
 | `/api/tasks` | JWT | CRUD + `PATCH /:id/status` |
-| `/api/campaigns` | JWT | CRUD + `POST/DELETE /:id/accounts` enrollment endpoints |
-| `/api/activities` | JWT | `GET` filtered stream + `POST` activity event |
-| `/api/notifications` | JWT | Owner-scoped `GET`, `PATCH /read-all`, `PATCH /:id/read`, `DELETE /:id` |
+| `/api/campaigns` | JWT | CRUD + `POST/DELETE /:id/accounts` enrollment |
+| `/api/activities` | JWT | Filtered event list + `POST` activity logging |
+| `/api/notifications` | JWT | Owner-scoped list, mark read, mark all read, delete |
 | `/api/users` | JWT / Admin | `PUT /change-password` (self) + Admin-only User CRUD |
-| `/api/dashboard` | JWT | `GET /summary` live MongoDB KPIs, chart aggregations & feeds |
-| `/api/ai` | JWT + Rate Limit | Account summary, sales assistant, natural language search, campaign draft |
+| `/api/dashboard` | JWT | `GET /summary` live KPIs & chart aggregations |
+| `/api/ai` | JWT + Rate Limit | Account summary, sales assistant, NL search, campaign draft |
 
-## 11. Light & Dark Mode
+---
 
-- Enabled via Tailwind `darkMode: 'class'` plus CSS custom properties (`--mp-*`) in [src/index.css](src/index.css).
-- Inline `<head>` script in [index.html](index.html) reads `localStorage.getItem('marketpulse_theme')` with OS `prefers-color-scheme` fallback before first paint to prevent flash of unstyled content (FOUC).
-- Accessible Sun/Moon `<ThemeToggle />` in both `Navbar` and `AuthLayout` switches themes live across cards, tables, modals, forms, badges, dropdowns, and Recharts visualizations.
-
-## 12. Responsive Design
-
-Tested across four viewports:
-- **Desktop (`1440×900`):** Full 240px sticky collapsible sidebar (`240px` ↔ `72px`) and multi-column KPI/chart grids.
-- **Laptop (`1024×768`):** Adapted grid spacing with zero document overflow.
-- **Tablet (`768×1024`):** Slide-over navigation drawer with backdrop click, `Escape` support, and automatic close when resizing to desktop (`>= 1024px`).
-- **Mobile (`375×812`):** Compact header with quick-search drawer, stacked filter bars, and horizontally contained data tables inside card wrappers.
-
-## 13. Project Folder Structure
+## Project Folder Structure
 
 ```text
 MarketPluse AI/
 ├── docs/
+│   ├── screenshots/              # 12 real application screenshots (Light & Dark Mode)
 │   ├── architecture.md
 │   ├── authentication.md
 │   ├── database.md
 │   └── deployment.md
 ├── server/
-│   ├── config/             # db.js, env.js
-│   ├── controllers/        # 12 Express controllers
-│   ├── middleware/         # authMiddleware.js, errorHandler.js, notFound.js, rateLimitMiddleware.js
-│   ├── models/             # 9 Mongoose schemas + index.js
-│   ├── routes/             # 12 Express routers + index.js
-│   ├── scripts/            # verifyModels.js
-│   ├── services/           # aiService.js, intentScoringService.js
-│   ├── utils/              # ApiError.js, queryHelpers.js, token.js
+│   ├── config/                   # db.js, env.js
+│   ├── controllers/              # 12 Express controllers
+│   ├── middleware/               # authMiddleware, errorHandler, notFound, rateLimitMiddleware
+│   ├── models/                   # 9 Mongoose schemas + index.js
+│   ├── routes/                   # 12 Express routers + index.js
+│   ├── scripts/                  # verifyModels.js
+│   ├── services/                 # aiService.js, intentScoringService.js
+│   ├── utils/                    # ApiError.js, queryHelpers.js, token.js
 │   ├── .env.example
 │   ├── app.js
 │   ├── package.json
 │   └── server.js
 ├── src/
-│   ├── assets/             # logo.svg
+│   ├── assets/                   # logo.svg
 │   ├── components/
-│   │   ├── common/         # Badge, Button, Card, ConfirmDialog, Dropdown, EmptyState,
-│   │   │                   # Input, LoadingSpinner, Modal, PageHeader, Pagination,
-│   │   │                   # SearchBar, Select, Skeleton, ThemeToggle
-│   │   ├── dashboard/      # DashboardCharts, IntentScoreBadge, StatCard
-│   │   ├── forms/          # CampaignFormModal, CompanyFormModal, ContactFormModal,
-│   │   │                   # LeadFormModal, TaskFormModal, UserFormModal
-│   │   ├── layout/         # Navbar, Sidebar
-│   │   └── tables/         # DataTable
-│   ├── context/            # AuthContext, authContextObject, ThemeContext, themeContextObject
-│   ├── data/               # Shared enum/constant option lists
-│   ├── hooks/              # useAuth, useDebounce, usePagination, useTheme
-│   ├── layouts/            # AuthLayout, DashboardLayout
-│   ├── pages/              # NotFoundPage + activities, auth, campaigns, companies,
-│   │                       # contacts, dashboard, leads, notifications, profile, tasks, users
-│   ├── routes/             # AppRoutes, ProtectedRoute
-│   ├── services/           # apiClient.js + 11 domain API modules
-│   ├── utils/              # formatters.js, validators.js
+│   │   ├── common/               # Badge, Button, Card, ConfirmDialog, Dropdown, EmptyState,
+│   │   │                         # Input, LoadingSpinner, Modal, PageHeader, Pagination,
+│   │   │                         # SearchBar, Select, Skeleton, ThemeToggle
+│   │   ├── dashboard/            # DashboardCharts, IntentScoreBadge, StatCard
+│   │   ├── forms/                # Campaign, Company, Contact, Lead, Task, User form modals
+│   │   ├── layout/               # Navbar, Sidebar
+│   │   └── tables/               # DataTable
+│   ├── context/                  # AuthContext, ThemeContext (+ context objects)
+│   ├── data/                     # Shared enum & option lists
+│   ├── hooks/                    # useAuth, useDebounce, usePagination, useTheme
+│   ├── layouts/                  # AuthLayout, DashboardLayout
+│   ├── pages/                    # activities, auth, campaigns, companies, contacts, dashboard,
+│   │                             # leads, notifications, profile, tasks, users, NotFoundPage
+│   ├── routes/                   # AppRoutes, ProtectedRoute
+│   ├── services/                 # apiClient.js + 11 domain API modules
+│   ├── utils/                    # formatters.js, validators.js
 │   ├── App.jsx
 │   ├── index.css
 │   └── main.jsx
 ├── .env.example
 ├── .gitignore
-├── agent.md
-├── agentic.md
 ├── eslint.config.js
 ├── index.html
 ├── package.json
@@ -226,136 +503,143 @@ MarketPluse AI/
 └── vite.config.js
 ```
 
-## 14. Installation Requirements
+---
 
-- **Node.js:** `>= 18.0.0`
-- **npm:** bundled with Node.js
-- **Database:** Local MongoDB (`mongodb://127.0.0.1:27017/marketpulse`)
+## Installation & Setup
 
-## 15. Local Setup Instructions
+### Prerequisites
 
-```bash
-# 1. Clone the repository
+- **Node.js** `>= 18.0.0` (includes `npm`)
+- **Local MongoDB** running on `127.0.0.1:27017`
+
+### 1. Clone & Install Dependencies
+
+```powershell
 git clone https://github.com/Adarshcode04/MarketPulse-CRM.git
 cd MarketPulse-CRM
 
-# 2. Install frontend dependencies
-npm install
+# Install frontend dependencies
+npm.cmd install
 
-# 3. Install backend dependencies
-npm --prefix server install
+# Install backend dependencies
+npm.cmd --prefix server install
 ```
 
-## 16. Environment Variable Setup
+> On macOS/Linux (or PowerShell where execution policy allows scripts), you can use `npm` instead of `npm.cmd`.
 
-Create local environment files from the safe example templates (**never commit `.env` or `server/.env`**):
+### 2. Configure Environment Variables
+
+Copy the example templates and adjust values locally (**never commit `.env` or `server/.env`**):
 
 ```powershell
 Copy-Item .env.example .env
 Copy-Item server\.env.example server\.env
 ```
 
-### Frontend (`.env`)
-| Variable | Example / Default | Purpose |
-|---|---|---|
-| `VITE_API_BASE_URL` | `http://localhost:5000/api` | Express backend API URL |
+**Frontend (`.env`)**
 
-### Backend (`server/.env`)
-| Variable | Example / Default | Purpose |
+| Variable | Example | Description |
+|---|---|---|
+| `VITE_API_BASE_URL` | `http://localhost:5000/api` | Express backend API base URL |
+
+**Backend (`server/.env`)**
+
+| Variable | Example / Default | Description |
 |---|---|---|
 | `NODE_ENV` | `development` | Runtime environment (`development` / `production`) |
-| `PORT` | `5000` | Express HTTP port |
-| `CORS_ORIGIN` | `http://localhost:5173` | Allowed frontend origin(s) (comma-separated supported) |
-| `MONGO_URI` | `mongodb://127.0.0.1:27017/marketpulse` | MongoDB connection string (local active) |
-| `JWT_SECRET` | `replace_with_a_long_random_secret_key` | Secret for signing JWT tokens (change for real use) |
-| `JWT_EXPIRES_IN` | `7d` | Token validity window |
-| `BCRYPT_SALT_ROUNDS` | `10` | `bcryptjs` hashing rounds |
-| `GEMINI_API_KEY` | *(optional)* | Google Gemini API key; leave blank to use deterministic fallback |
-| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model identifier |
+| `PORT` | `5000` | Express server port |
+| `CORS_ORIGIN` | `http://localhost:5173` | Allowed frontend origin(s) |
+| `MONGO_URI` | `mongodb://127.0.0.1:27017/marketpulse` | MongoDB URI (local active) |
+| `JWT_SECRET` | `replace_with_a_long_random_secret_key` | Signing secret for JWT tokens |
+| `JWT_EXPIRES_IN` | `7d` | Token expiry window |
+| `BCRYPT_SALT_ROUNDS` | `10` | `bcryptjs` salt rounds |
+| `GEMINI_API_KEY` | *(optional)* | Leave blank to use deterministic AI fallback |
+| `GEMINI_MODEL` | `gemini-2.5-flash` | Google Gemini model identifier |
 
-## 17. Startup, Build & Lint Commands
+### 3. Run Locally
 
-```bash
-# Start backend API (http://localhost:5000/api/health)
-npm --prefix server run dev
+```powershell
+# Terminal 1 — Start Express backend (http://localhost:5000/api/health)
+npm.cmd --prefix server run dev
 
-# Start frontend dev server (http://localhost:5173)
-npm run dev
-
-# Build production frontend bundle (dist/)
-npm run build
-
-# Preview production frontend build (http://localhost:4173)
-npm run preview -- --host 0.0.0.0 --port 4173
-
-# Lint frontend & backend
-npm run lint
-
-# Verify all 9 Mongoose models & indexes compile cleanly
-npm --prefix server run verify:models
+# Terminal 2 — Start Vite frontend dev server (http://localhost:5173)
+npm.cmd run dev
 ```
 
-> **Windows PowerShell Note:** If execution policy blocks `npm.ps1`, substitute `npm.cmd`.
+### 4. Useful Verification Commands
 
-## 18. AI Integration & Deterministic Fallback
+```powershell
+# Build production frontend bundle (dist/)
+npm.cmd run build
 
-- `server/services/aiService.js` calls the Google Gemini REST API (`GEMINI_MODEL`, default `gemini-2.5-flash`) with a 12-second `AbortController` timeout and safe JSON fence parsing.
-- When `GEMINI_API_KEY` is omitted, invalid, or the upstream API fails/times out, controllers seamlessly return structured **deterministic fallback** outputs (`source: "deterministic-fallback"`) built from real MongoDB data so workflows stay operational.
-- AI routes enforce sliding-window rate limiting (`20` requests per `60s` per user, returning `429 Too Many Requests` with `Retry-After`).
+# Preview production build (http://localhost:4173)
+npm.cmd run preview -- --host 0.0.0.0 --port 4173
 
-## 19. Security Considerations
+# Run ESLint across frontend & backend
+npm.cmd run lint
 
-- Passwords hashed with `bcryptjs` (`select: false` on Mongoose schema) and excluded from all API responses.
-- Secrets stay exclusively in gitignored `server/.env` (never exposed in frontend code or repository history).
-- Regex search queries escape special characters (`escapeRegex`) to prevent ReDoS/injection issues.
-- Ownership checks prevent cross-user notification reads/deletes (`403`).
-- Role tampering via `PUT /api/auth/me` and password modification via `PUT /api/users/:id` are rejected (`403`).
-- `Admin` self-demotion, self-deactivation, and self-deletion are blocked (`400`).
-- Auth and AI endpoints apply sliding-window rate limiting (`429`).
+# Verify all 9 Mongoose models & indexes compile cleanly
+npm.cmd --prefix server run verify:models
+```
 
-## 20. Current Project Status
+---
 
-- **Completed Locally:** Full frontend redesign with dual Light/Dark Mode, Express REST API (12 route groups), 9 Mongoose schemas, JWT auth, multi-role RBAC (UI + API), deterministic intent scoring, 4 AI workflows with fallback + rate limiting, ESLint, Vite production build, and functional/RBAC verification against local MongoDB.
-- **Not Yet Deployed:** No live public hosting is currently active. Deployment templates (`vercel.json`, [docs/deployment.md](docs/deployment.md)) are prepared for future hosting.
-- **Database Note:** **Local MongoDB** (`127.0.0.1:27017/marketpulse`) is currently used as the source of truth. **MongoDB Atlas** connectivity is **still under investigation** due to intermittent raw TLS `SSL alert number 80` handshake failures observed on the current enterprise Wi-Fi network (`Secure Network_2.4G` rotating outbound IPs).
+## Security
 
-## 21. Known Limitations
+- **Password Safety:** Hashed with `bcryptjs` in a Mongoose `pre('save')` hook; `password` uses `select: false` and is stripped from API responses.
+- **Role & Privilege Protection:** Self-registration as `Admin` is blocked (`403`). `PUT /api/auth/me` rejects `role`, `status`, and `password` changes (`403`). Password updates go strictly through `PUT /api/users/change-password`.
+- **Self-Lockout Prevention:** Admins cannot demote, deactivate, or delete their own account (`400`).
+- **Input & Query Safety:** Regex search inputs are escaped (`escapeRegex`), and delete operations check references before removing records (`409`).
+- **Ownership Isolation:** Notifications are scoped strictly to their recipient (`403` on cross-user access).
+- **Rate Limiting:** Auth and AI routes apply sliding-window rate limits returning `429 Too Many Requests`.
+- **Secret Hygiene:** `.env` and `server/.env` are gitignored; zero credentials are hardcoded in source files or frontend bundles.
 
-- **MongoDB Atlas Connectivity:** Intermittent TLS `SSL alert number 80` errors occur on the current enterprise Wi-Fi network; local MongoDB is used until a stable network test confirms Atlas reliability.
-- **External Gemini API Key:** `GEMINI_API_KEY` is not configured in the local test environment, so live LLM responses have not been exercised end-to-end against Google's API yet (deterministic fallback is verified).
-- **Email Password Recovery:** Forgot-password email delivery is not configured yet (UI displays an honest notice directing users to an Administrator).
-- **Wide CRM Tables on Smaller Screens:** Multi-column tables (`/companies`, `/users`, `/campaigns`) scroll horizontally inside their card containers at `<= 1280px` to preserve column legibility without causing page overflow.
-- **In-Memory Rate Limiter:** `createRateLimiter` stores hit windows in memory (suitable for single-instance local/academic use; distributed deployments should use a shared store like Redis).
+---
 
-## 22. Future Improvements
+## Testing & Quality Assurance
 
-- Complete MongoDB Atlas connectivity verification on a non-enterprise/stable network and migrate data safely.
+The following results reflect **prior verified test runs** executed on the codebase before this documentation-only README update:
+
+| Verification Check | Result |
+|---|---|
+| Functional, CRUD, AI Fallback & RBAC Verification | **46 / 46 executed checks passed** (4 frontend RBAC/logout bugs identified, fixed, and re-verified) |
+| ESLint (`npm.cmd run lint`) | **0 errors** |
+| Production Frontend Build (`npm.cmd run build`) | **Passed** |
+| Responsive UI Audits | Verified across `1440×900`, `1024×768`, `768×1024`, and `375×812` |
+| Light & Dark Mode Visual Audit | Verified across all 15 routes with zero-flash theme persistence |
+| Screenshot Capture Pass (This README Update) | **12 / 12 screenshots captured live**, 0 console errors, 0 failed network requests |
+
+---
+
+## Current Limitations
+
+- **Live Gemini API Unverified:** `GEMINI_API_KEY` is not configured locally, so live Google Gemini responses have not yet been tested end-to-end (deterministic fallback is active and verified).
+- **MongoDB Atlas Under Investigation:** Local MongoDB (`127.0.0.1:27017/marketpulse`) is currently active as the source of truth. Intermittent TLS `SSL alert number 80` failures occur when connecting to MongoDB Atlas on the current network (`Secure Network_2.4G`).
+- **Not Yet Deployed:** The application runs locally; hosting configs (`vercel.json`, [docs/deployment.md](docs/deployment.md)) are prepared for future deployment.
+- **Email Password Recovery:** Transactional email delivery is not configured yet (UI directs users to contact an Admin).
+- **In-Memory Rate Limiter:** Suitable for single-instance local/academic use; multi-instance production deployments should use a shared store like Redis.
+
+---
+
+## Future Improvements
+
+- Complete MongoDB Atlas verification on a stable network and migrate data safely.
 - Configure live Google Gemini API credentials and add automated CI tests.
-- Add real SMTP/transactional email delivery for password resets and notification digests.
-- Add automated screenshot assets under `docs/screenshots/`.
-- Replace the in-memory rate limiter with Redis when scaling across multiple server instances.
+- Deploy frontend and backend to public cloud hosting.
+- Add transactional SMTP email delivery for password resets and notification digests.
+- Replace the in-memory rate limiter with Redis for distributed scaling.
 
-## 23. Screenshots
+---
 
-Screenshot assets can be placed in `docs/screenshots/`:
+## Author
 
-- **Login (Light & Dark Mode):** `[Placeholder: docs/screenshots/login.png]`
-- **Dashboard (Light Mode):** `[Placeholder: docs/screenshots/dashboard-light.png]`
-- **Dashboard (Dark Mode):** `[Placeholder: docs/screenshots/dashboard-dark.png]`
-- **Companies & Account Details:** `[Placeholder: docs/screenshots/companies.png]`
-- **Leads & AI Sales Assistant:** `[Placeholder: docs/screenshots/leads.png]`
-- **Campaigns & Account Enrollment:** `[Placeholder: docs/screenshots/campaigns.png]`
-- **User Management (Admin):** `[Placeholder: docs/screenshots/users.png]`
-
-## 24. Author Information
-
-- **Project Owner:** Adarsh (`Adarshcode04`)
+- **Adarsh** — [@Adarshcode04](https://github.com/Adarshcode04)
 - **Context:** 6th-Semester B.Tech Computer Science Engineering Project
 - **Repository:** [github.com/Adarshcode04/MarketPulse-CRM](https://github.com/Adarshcode04/MarketPulse-CRM)
 
 ---
 
-### Further Documentation
+### Additional Documentation
 
 - [Architecture Overview](docs/architecture.md)
 - [Authentication & RBAC Guide](docs/authentication.md)
