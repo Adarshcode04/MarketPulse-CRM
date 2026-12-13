@@ -1,0 +1,66 @@
+export const NOTIFICATION_TYPES = [
+  'High Intent',
+  'Lead Update',
+  'Task Due',
+  'Campaign',
+  'System',
+];
+
+export const NOTIFICATIONS_DATA = [
+  {
+    id: 'ntf-1',
+    title: 'Intent Spike: Apex Cloud Systems (94/100)',
+    description: 'Apex Cloud Systems recorded 19 enterprise pricing views over the past 7 days (+14% intent surge).',
+    timestamp: '2026-12-08T09:45:00',
+    isRead: false,
+    type: 'High Intent',
+  },
+  {
+    id: 'ntf-2',
+    title: 'New Demo Request from Stratos Retail AI',
+    description: 'Sophie Alcott (VP of Growth Marketing) submitted a demo request for EMEA Retail Demand Intelligence.',
+    timestamp: '2026-12-08T08:56:00',
+    isRead: false,
+    type: 'Lead Update',
+  },
+  {
+    id: 'ntf-3',
+    title: 'Overdue Task: Veltrix HealthTech Compliance Brief',
+    description: 'Follow-up task assigned to Maya Patel passed its Dec 05 due date.',
+    timestamp: '2026-12-07T18:00:00',
+    isRead: false,
+    type: 'Task Due',
+  },
+  {
+    id: 'ntf-4',
+    title: 'Campaign Milestone: Q4 Enterprise Cloud ABM Blitz',
+    description: 'Campaign reached 29 enquiries and 9 converted leads (31.0% conversion rate).',
+    timestamp: '2026-12-07T14:15:00',
+    isRead: false,
+    type: 'Campaign',
+  },
+  {
+    id: 'ntf-5',
+    title: 'Lead Converted: Lumina CyberDefense',
+    description: 'David Kim moved Zero-Trust Pipeline Signal Pack ($58K) to Converted stage.',
+    timestamp: '2026-12-06T16:30:00',
+    isRead: true,
+    type: 'Lead Update',
+  },
+  {
+    id: 'ntf-6',
+    title: 'High-Intent Alert: NovaFin Analytics (89/100)',
+    description: 'Priya Nair downloaded the 2026 FinTech Intent Benchmark report.',
+    timestamp: '2026-12-06T11:20:00',
+    isRead: true,
+    type: 'High Intent',
+  },
+  {
+    id: 'ntf-7',
+    title: 'Phase 1 Frontend Preview Environment Ready',
+    description: 'MarketPulse is currently running with centralized static sample datasets. Backend API sync starts in Phase 2.',
+    timestamp: '2026-12-05T09:00:00',
+    isRead: true,
+    type: 'System',
+  },
+];
