@@ -2,6 +2,22 @@ import dns from 'node:dns';
 import mongoose from 'mongoose';
 import env from './env.js';
 
+function sanitizeMongoErrorText(text) {
+  return String(text || '').replace(/mongodb(\+srv)?:\/\/[^\s]+/gi, '[REDACTED_URI]');
+}
+
+function getServerSelectionDetail(error) {
+  if (error?.reason?.servers instanceof Map) {
+    for (const [host, desc] of error.reason.servers.entries()) {
+      const shardMsg = desc?.error?.message;
+      if (shardMsg) {
+        return `${host}: ${sanitizeMongoErrorText(shardMsg)}`;
+      }
+    }
+  }
+  return sanitizeMongoErrorText(error?.message || 'Unknown server selection error');
+}
+
 /**
  * Connect to MongoDB (local instance or MongoDB Atlas) using Mongoose.
  * Registers connection lifecycle listeners for clear diagnostics.
@@ -37,7 +53,7 @@ export async function connectDB() {
     const msg = error?.message || 'Unknown database connection error';
     if (msg.includes('bad auth') || msg.includes('Authentication failed')) {
       throw new Error(
-        'MongoDB authentication failed. Verify the database username/password in server/.env.'
+        'MongoDB authentication failed. Verify the database username, URL-encoded password, and user roles in MONGO_URI.'
       );
     }
     if (msg.includes('querySrv')) {
@@ -46,11 +62,12 @@ export async function connectDB() {
       );
     }
     if (error?.name === 'MongooseServerSelectionError' || msg.includes('whitelist')) {
+      const detail = getServerSelectionDetail(error);
       throw new Error(
-        'Unable to reach MongoDB servers. Verify your current IP address is in Atlas Network Access and outbound port 27017 is open.'
+        `Unable to reach MongoDB servers (${detail}). Verify Render outbound IP ranges are in Atlas Network Access, the cluster is active, and outbound port 27017/TLS succeeds.`
       );
     }
-    throw error;
+    throw new Error(sanitizeMongoErrorText(msg));
   }
 }
 

@@ -84,11 +84,10 @@ const userSchema = new mongoose.Schema(
 userSchema.index({ role: 1, status: 1 });
 
 // Hash password automatically before saving when modified
-userSchema.pre('save', async function hashPassword(next) {
-  if (!this.isModified('password')) return next();
+userSchema.pre('save', async function hashPassword() {
+  if (!this.isModified('password')) return;
   const salt = await bcrypt.genSalt(env.bcryptSaltRounds);
   this.password = await bcrypt.hash(this.password, salt);
-  next();
 });
 
 // Compare candidate plain-text password with stored bcrypt hash
