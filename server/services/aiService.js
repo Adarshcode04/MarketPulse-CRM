@@ -15,10 +15,13 @@ export async function generateWithGemini(prompt, { temperature = 0.3, maxOutputT
   const timeout = setTimeout(() => controller.abort(), 12_000);
 
   try {
-    const url = `${GEMINI_ENDPOINT_BASE}/${encodeURIComponent(env.geminiModel)}:generateContent?key=${encodeURIComponent(env.geminiApiKey)}`;
+    const url = `${GEMINI_ENDPOINT_BASE}/${encodeURIComponent(env.geminiModel)}:generateContent`;
     const response = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': env.geminiApiKey,
+      },
       signal: controller.signal,
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],

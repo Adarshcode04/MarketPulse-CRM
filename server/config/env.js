@@ -44,16 +44,21 @@ export function validateEnv() {
   if (!env.jwtSecret) {
     throw new Error('JWT_SECRET is missing. Set it in server/.env (see server/.env.example).');
   }
-  if (
-    env.nodeEnv === 'production' &&
-    env.jwtSecret === 'replace_with_a_long_random_secret_key'
-  ) {
-    throw new Error('JWT_SECRET cannot use the example placeholder value in production.');
-  }
-  if (env.nodeEnv === 'production' && !process.env.CORS_ORIGIN && !process.env.CLIENT_URL) {
-    console.warn(
-      '[MarketPulse API] Warning: CORS_ORIGIN/CLIENT_URL is unset in production; defaulting to http://localhost:5173.'
-    );
+  if (env.nodeEnv === 'production') {
+    if (env.jwtSecret === 'replace_with_a_long_random_secret_key') {
+      throw new Error('JWT_SECRET cannot use the example placeholder value in production.');
+    }
+    if (env.jwtSecret.length < 32) {
+      throw new Error('JWT_SECRET must be at least 32 characters long in production.');
+    }
+    const configuredCorsOrigin = String(
+      process.env.CORS_ORIGIN || process.env.CLIENT_URL || ''
+    ).trim();
+    if (!configuredCorsOrigin) {
+      throw new Error(
+        'CORS_ORIGIN (or CLIENT_URL) is required in production to allow the deployed frontend origin.'
+      );
+    }
   }
 }
 

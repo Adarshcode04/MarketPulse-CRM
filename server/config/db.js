@@ -12,7 +12,7 @@ export async function connectDB() {
   }
 
   // Ensure SRV lookups succeed on Windows when c-ares defaults to 127.0.0.1:53
-  if (env.mongoUri.startsWith('mongodb+srv://')) {
+  if (process.platform === 'win32' && env.mongoUri.startsWith('mongodb+srv://')) {
     dns.setServers(['8.8.8.8', '1.1.1.1']);
   }
 
@@ -28,7 +28,7 @@ export async function connectDB() {
 
   try {
     const conn = await mongoose.connect(env.mongoUri, {
-      serverSelectionTimeoutMS: 8000,
+      serverSelectionTimeoutMS: 12000,
     });
 
     console.log(`[MongoDB] Connected: ${conn.connection.host}/${conn.connection.name}`);

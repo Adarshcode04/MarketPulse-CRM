@@ -1,7 +1,23 @@
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api').replace(
-  /\/+$/,
-  ''
+const RAW_ENV_API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '')
+  .trim()
+  .replace(/\/+$/, '');
+
+const isLocalHostOrigin =
+  typeof window !== 'undefined' &&
+  ['localhost', '127.0.0.1'].includes(window.location.hostname);
+
+const isLocalTargetUrl = /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(
+  RAW_ENV_API_BASE_URL
 );
+
+// Only allow localhost API fallback when running locally; prevent deployed production builds
+// from silently calling localhost on end-user machines.
+const API_BASE_URL =
+  RAW_ENV_API_BASE_URL && (isLocalHostOrigin || import.meta.env.DEV || !isLocalTargetUrl)
+    ? RAW_ENV_API_BASE_URL
+    : import.meta.env.DEV || isLocalHostOrigin
+      ? 'http://localhost:5000/api'
+      : '';
 
 const TOKEN_STORAGE_KEY = 'marketpulse_auth_token';
 
@@ -71,6 +87,13 @@ export async function apiRequest(endpoint, options = {}) {
     auth = true,
     skipUnauthorizedHandler = false,
   } = options;
+
+  if (!API_BASE_URL) {
+    throw new ApiClientError(
+      'Backend API URL is not configured for production. Set VITE_API_BASE_URL in Netlify and trigger a new build.',
+      0
+    );
+  }
 
   const requestHeaders = { ...headers };
   if (body !== undefined && !requestHeaders['Content-Type']) {
