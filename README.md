@@ -22,8 +22,8 @@
   <a href="#installation--setup">Setup</a>
 </p>
 
-> **Project Status:** Complete local full-stack MERN implementation verified against **local MongoDB** (`127.0.0.1:27017/marketpulse`).  
-> **Not yet deployed.** Live Google Gemini API generation is **not yet verified** (`GEMINI_API_KEY` is unconfigured in the local test environment; deterministic fallback is active and verified). MongoDB Atlas TLS `SSL alert number 80` connectivity is still under investigation.
+> **Project Status:** Deployed live on **Netlify** ([https://marketpulse-crm.netlify.app](https://marketpulse-crm.netlify.app)) and **Render** ([https://marketpulse-crm-api.onrender.com](https://marketpulse-crm-api.onrender.com)) with **MongoDB Atlas** (`cluster0.qhq45lb.mongodb.net/marketpulse`).  
+> Live Google Gemini API generation is **not yet verified** (`GEMINI_API_KEY` unconfigured on Render; `deterministic-fallback` is active and verified). Admin & Sales Representative RBAC and direct Atlas collection counts require manual/Admin verification.
 
 </div>
 
@@ -280,9 +280,9 @@ flowchart TB
 
 | Layer | Technologies |
 |---|---|
-| **Frontend** | React `18.3`, React Router DOM `7.2`, Tailwind CSS `3.4`, Recharts `2.15`, Lucide React `0.475`, Vite (`@vitejs/plugin-react` `4.3`) |
-| **Backend** | Node.js (`>= 18.0.0`, ES Modules), Express `4.21`, `jsonwebtoken` `9.0`, `bcryptjs` `2.4`, `cors` `2.8`, `dotenv` `16.4` |
-| **Database** | MongoDB & Mongoose `8.10` (9 collections with indexes, schema validation, and delete guards) |
+| **Frontend** | React `18.3`, React Router DOM `7.2`, Tailwind CSS `3.4`, Recharts `2.15`, Lucide React `0.475`, Vite `7.3` |
+| **Backend** | Node.js (`>= 20.0.0`, ES Modules), Express `4.21`, `jsonwebtoken` `9.0`, `bcryptjs` `2.4`, `cors` `2.8`, `dotenv` `16.4` |
+| **Database** | MongoDB & Mongoose `9.13` (`mongodb` `7.9`, 9 collections with indexes, schema validation, and delete guards) |
 | **AI (Optional)** | Google Gemini REST API (`gemini-2.5-flash` default) with built-in deterministic fallback |
 | **Quality & Tooling** | ESLint `9.21` (flat config), PostCSS `8.5`, Autoprefixer `10.4` |
 
@@ -290,7 +290,7 @@ flowchart TB
 
 ## Database Design
 
-MarketPulse uses **9 normalized Mongoose models** exported from `server/models/index.js`:
+MarketPulse uses **9 normalized Mongoose models** exported from `backend/models/index.js`:
 
 | Model | Collection | Primary Purpose |
 |---|---|---|
@@ -409,7 +409,7 @@ Authorization is enforced on **both** the Express backend (`authorize(...roles)`
 
 ## Application Workflow
 
-### Frontend Routes (`src/routes/AppRoutes.jsx`)
+### Frontend Routes (`frontend/src/routes/AppRoutes.jsx`)
 
 | Route | Access | Purpose |
 |---|---|---|
@@ -427,7 +427,7 @@ Authorization is enforced on **both** the Express backend (`authorize(...roles)`
 | `/profile` | Authenticated | Profile editor and secure Change Password form. |
 | `*` | Authenticated | `NotFoundPage` fallback route. |
 
-### Backend API Route Groups (`server/routes/index.js`)
+### Backend API Route Groups (`backend/routes/index.js`)
 
 | Route Prefix | Auth | Highlights |
 |---|---|---|
@@ -449,58 +449,66 @@ Authorization is enforced on **both** the Express backend (`authorize(...roles)`
 ## Project Folder Structure
 
 ```text
-MarketPluse AI/
-├── docs/
-│   ├── screenshots/              # 12 real application screenshots (Light & Dark Mode)
-│   ├── architecture.md
-│   ├── authentication.md
-│   ├── database.md
-│   └── deployment.md
-├── server/
+MarketPulse-CRM/
+├── .agents/
+│   └── workflows/                # local-dev.md, deploy-check.md
+├── frontend/                     # React + Vite + Tailwind CSS app (Netlify base dir)
+│   ├── src/
+│   │   ├── assets/               # logo.svg
+│   │   ├── components/
+│   │   │   ├── common/           # Badge, Button, Card, ConfirmDialog, Dropdown, EmptyState,
+│   │   │   │                     # Input, LoadingSpinner, Modal, PageHeader, Pagination,
+│   │   │   │                     # SearchBar, Select, Skeleton, ThemeToggle
+│   │   │   ├── dashboard/        # DashboardCharts, IntentScoreBadge, StatCard
+│   │   │   ├── forms/            # Campaign, Company, Contact, Lead, Task, User form modals
+│   │   │   ├── layout/           # Navbar, Sidebar
+│   │   │   └── tables/           # DataTable
+│   │   ├── context/              # AuthContext, ThemeContext (+ context objects)
+│   │   ├── data/                 # Shared enum & option lists
+│   │   ├── hooks/                # useAuth, useDebounce, usePagination, useTheme
+│   │   ├── layouts/              # AuthLayout, DashboardLayout
+│   │   ├── pages/                # activities, auth, campaigns, companies, contacts, dashboard,
+│   │   │                         # leads, notifications, profile, tasks, users, NotFoundPage
+│   │   ├── routes/               # AppRoutes, ProtectedRoute
+│   │   ├── services/             # apiClient.js + 11 domain API modules
+│   │   ├── utils/                # formatters.js, validators.js
+│   │   ├── App.jsx
+│   │   ├── index.css
+│   │   └── main.jsx
+│   ├── .env.example
+│   ├── eslint.config.js
+│   ├── index.html
+│   ├── netlify.toml
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── postcss.config.js
+│   ├── tailwind.config.js
+│   ├── vercel.json
+│   └── vite.config.js
+├── backend/                      # Node.js + Express + Mongoose API (Render root dir)
 │   ├── config/                   # db.js, env.js
 │   ├── controllers/              # 12 Express controllers
 │   ├── middleware/               # authMiddleware, errorHandler, notFound, rateLimitMiddleware
 │   ├── models/                   # 9 Mongoose schemas + index.js
 │   ├── routes/                   # 12 Express routers + index.js
-│   ├── scripts/                  # verifyModels.js
+│   ├── scripts/                  # verifyModels.js, seedAdmin.js
 │   ├── services/                 # aiService.js, intentScoringService.js
 │   ├── utils/                    # ApiError.js, queryHelpers.js, token.js
 │   ├── .env.example
 │   ├── app.js
 │   ├── package.json
+│   ├── package-lock.json
 │   └── server.js
-├── src/
-│   ├── assets/                   # logo.svg
-│   ├── components/
-│   │   ├── common/               # Badge, Button, Card, ConfirmDialog, Dropdown, EmptyState,
-│   │   │                         # Input, LoadingSpinner, Modal, PageHeader, Pagination,
-│   │   │                         # SearchBar, Select, Skeleton, ThemeToggle
-│   │   ├── dashboard/            # DashboardCharts, IntentScoreBadge, StatCard
-│   │   ├── forms/                # Campaign, Company, Contact, Lead, Task, User form modals
-│   │   ├── layout/               # Navbar, Sidebar
-│   │   └── tables/               # DataTable
-│   ├── context/                  # AuthContext, ThemeContext (+ context objects)
-│   ├── data/                     # Shared enum & option lists
-│   ├── hooks/                    # useAuth, useDebounce, usePagination, useTheme
-│   ├── layouts/                  # AuthLayout, DashboardLayout
-│   ├── pages/                    # activities, auth, campaigns, companies, contacts, dashboard,
-│   │                             # leads, notifications, profile, tasks, users, NotFoundPage
-│   ├── routes/                   # AppRoutes, ProtectedRoute
-│   ├── services/                 # apiClient.js + 11 domain API modules
-│   ├── utils/                    # formatters.js, validators.js
-│   ├── App.jsx
-│   ├── index.css
-│   └── main.jsx
-├── .env.example
+├── docs/
+│   ├── screenshots/              # 12 real application screenshots (Light & Dark Mode)
+│   ├── architecture.md
+│   ├── authentication.md
+│   ├── database.md
+│   ├── deployment.md
+│   └── development-record.md
 ├── .gitignore
-├── eslint.config.js
-├── index.html
-├── package.json
-├── postcss.config.js
-├── README.md
-├── tailwind.config.js
-├── vercel.json
-└── vite.config.js
+├── AGENTS.md
+└── README.md
 ```
 
 ---
@@ -509,8 +517,8 @@ MarketPluse AI/
 
 ### Prerequisites
 
-- **Node.js** `>= 18.0.0` (includes `npm`)
-- **Local MongoDB** running on `127.0.0.1:27017`
+- **Node.js** `>= 20.19.0` (or `>= 22.12.0` LTS; includes `npm`)
+- **MongoDB** (Local `mongodb://127.0.0.1:27017/marketpulse` or MongoDB Atlas)
 
 ### 1. Clone & Install Dependencies
 
@@ -519,38 +527,38 @@ git clone https://github.com/Adarshcode04/MarketPulse-CRM.git
 cd MarketPulse-CRM
 
 # Install frontend dependencies
-npm.cmd install
+npm.cmd --prefix frontend install
 
 # Install backend dependencies
-npm.cmd --prefix server install
+npm.cmd --prefix backend install
 ```
 
 > On macOS/Linux (or PowerShell where execution policy allows scripts), you can use `npm` instead of `npm.cmd`.
 
 ### 2. Configure Environment Variables
 
-Copy the example templates and adjust values locally (**never commit `.env` or `server/.env`**):
+Copy the example templates and adjust values locally (**never commit `frontend/.env` or `backend/.env`**):
 
 ```powershell
-Copy-Item .env.example .env
-Copy-Item server\.env.example server\.env
+Copy-Item frontend\.env.example frontend\.env
+Copy-Item backend\.env.example backend\.env
 ```
 
-**Frontend (`.env`)**
+**Frontend (`frontend/.env`)**
 
 | Variable | Example | Description |
 |---|---|---|
 | `VITE_API_BASE_URL` | `http://localhost:5000/api` | Express backend API base URL |
 
-**Backend (`server/.env`)**
+**Backend (`backend/.env`)**
 
 | Variable | Example / Default | Description |
 |---|---|---|
 | `NODE_ENV` | `development` | Runtime environment (`development` / `production`) |
 | `PORT` | `5000` | Express server port |
 | `CORS_ORIGIN` | `http://localhost:5173` | Allowed frontend origin(s) |
-| `MONGO_URI` | `mongodb://127.0.0.1:27017/marketpulse` | MongoDB URI (local active) |
-| `JWT_SECRET` | `replace_with_a_long_random_secret_key` | Signing secret for JWT tokens |
+| `MONGO_URI` | `mongodb://127.0.0.1:27017/marketpulse` | MongoDB URI |
+| `JWT_SECRET` | `replace_with_a_long_random_secret_key` | Signing secret for JWT tokens (`>= 32` chars in prod) |
 | `JWT_EXPIRES_IN` | `7d` | Token expiry window |
 | `BCRYPT_SALT_ROUNDS` | `10` | `bcryptjs` salt rounds |
 | `GEMINI_API_KEY` | *(optional)* | Leave blank to use deterministic AI fallback |
@@ -560,26 +568,29 @@ Copy-Item server\.env.example server\.env
 
 ```powershell
 # Terminal 1 — Start Express backend (http://localhost:5000/api/health)
-npm.cmd --prefix server run dev
+npm.cmd --prefix backend run dev
 
 # Terminal 2 — Start Vite frontend dev server (http://localhost:5173)
-npm.cmd run dev
+npm.cmd --prefix frontend run dev
 ```
 
 ### 4. Useful Verification Commands
 
 ```powershell
-# Build production frontend bundle (dist/)
-npm.cmd run build
+# Build production frontend bundle (frontend/dist/)
+npm.cmd --prefix frontend run build
 
 # Preview production build (http://localhost:4173)
-npm.cmd run preview -- --host 0.0.0.0 --port 4173
+npm.cmd --prefix frontend run preview -- --host 0.0.0.0 --port 4173
 
-# Run ESLint across frontend & backend
-npm.cmd run lint
+# Run ESLint across frontend
+npm.cmd --prefix frontend run lint
 
 # Verify all 9 Mongoose models & indexes compile cleanly
-npm.cmd --prefix server run verify:models
+npm.cmd --prefix backend run verify:models
+
+# Audit backend dependencies
+npm.cmd --prefix backend audit
 ```
 
 ---
@@ -613,11 +624,10 @@ The following results reflect **prior verified test runs** executed on the codeb
 
 ## Current Limitations
 
-- **Live Gemini API Unverified:** `GEMINI_API_KEY` is not configured locally, so live Google Gemini responses have not yet been tested end-to-end (deterministic fallback is active and verified).
-- **MongoDB Atlas Under Investigation:** Local MongoDB (`127.0.0.1:27017/marketpulse`) is currently active as the source of truth. Intermittent TLS `SSL alert number 80` failures occur when connecting to MongoDB Atlas on the current network (`Secure Network_2.4G`).
-- **Not Yet Deployed:** The application runs locally; hosting configs (`vercel.json`, [docs/deployment.md](docs/deployment.md)) are prepared for future deployment.
+- **Live Gemini API Unverified:** `GEMINI_API_KEY` is not configured in production, so live Google Gemini responses have not yet been tested end-to-end (deterministic fallback is active and verified).
+- **Atlas Direct Inspection & Full RBAC:** Direct Atlas collection/`Admin` counts and live `Admin` / `Sales Representative` RBAC sessions remain pending manual verification (`Sales Manager` E2E flows are verified live).
 - **Email Password Recovery:** Transactional email delivery is not configured yet (UI directs users to contact an Admin).
-- **In-Memory Rate Limiter:** Suitable for single-instance local/academic use; multi-instance production deployments should use a shared store like Redis.
+- **In-Memory Rate Limiter & Cold Starts:** Suitable for single-instance student/academic deployments; Render Free tier spins down after ~15 min idle (~30–50s cold start).
 
 ---
 

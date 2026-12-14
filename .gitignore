@@ -1,18 +1,25 @@
 # Dependencies
 node_modules/
+frontend/node_modules/
+backend/node_modules/
 
 # Production builds & coverage
 dist/
+frontend/dist/
 dist-ssr/
+frontend/dist-ssr/
 coverage/
 
 # Environment variables & secrets (keep *.example templates)
 .env
 .env.*
 !.env.example
-server/.env
-server/.env.*
-!server/.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
 
 # Logs & temporary files
 *.log
