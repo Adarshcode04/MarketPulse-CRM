@@ -1,9 +1,43 @@
 import dns from 'node:dns';
 import mongoose from 'mongoose';
 import env from './env.js';
+import logger, { redactString } from '../utils/logger.js';
+
+const registeredConnections = new WeakSet();
 
 function sanitizeMongoErrorText(text) {
-  return String(text || '').replace(/mongodb(\+srv)?:\/\/[^\s]+/gi, '[REDACTED_URI]');
+  return redactString(text);
+}
+
+export function registerDatabaseEventListeners(connection = mongoose.connection) {
+  if (!connection || typeof connection.on !== 'function' || registeredConnections.has(connection)) {
+    return;
+  }
+  registeredConnections.add(connection);
+
+  connection.on('connected', () => {
+    logger.info('MongoDB connected', {
+      host: connection.host || null,
+      database: connection.name || null,
+    });
+  });
+
+  connection.on('disconnected', () => {
+    logger.warn('MongoDB disconnected from database');
+  });
+
+  connection.on('reconnected', () => {
+    logger.info('MongoDB reconnected to database', {
+      host: connection.host || null,
+      database: connection.name || null,
+    });
+  });
+
+  connection.on('error', (err) => {
+    logger.error('MongoDB connection error', {
+      message: sanitizeMongoErrorText(err?.message || 'Unknown database error'),
+    });
+  });
 }
 
 function getServerSelectionDetail(error) {
@@ -33,21 +67,13 @@ export async function connectDB() {
   }
 
   mongoose.set('strictQuery', true);
-
-  mongoose.connection.on('error', (err) => {
-    console.error(`[MongoDB] Connection error: ${err.message}`);
-  });
-
-  mongoose.connection.on('disconnected', () => {
-    console.warn('[MongoDB] Disconnected from database.');
-  });
+  registerDatabaseEventListeners(mongoose.connection);
 
   try {
     const conn = await mongoose.connect(env.mongoUri, {
       serverSelectionTimeoutMS: 12000,
     });
 
-    console.log(`[MongoDB] Connected: ${conn.connection.host}/${conn.connection.name}`);
     return conn;
   } catch (error) {
     const msg = error?.message || 'Unknown database connection error';

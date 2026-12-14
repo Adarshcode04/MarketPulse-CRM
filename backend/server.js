@@ -2,6 +2,7 @@ import env, { validateEnv } from './config/env.js';
 import { connectDB } from './config/db.js';
 import './models/index.js';
 import app from './app.js';
+import logger from './utils/logger.js';
 
 async function startServer() {
   try {
@@ -9,13 +10,14 @@ async function startServer() {
     await connectDB();
 
     const server = app.listen(env.port, () => {
-      console.log(
-        `[MarketPulse API] Listening on http://localhost:${env.port} (${env.nodeEnv})`
-      );
+      logger.info('MarketPulse API server listening', {
+        port: env.port,
+        environment: env.nodeEnv,
+      });
     });
 
     const shutdown = (signal) => {
-      console.log(`[MarketPulse API] ${signal} received. Shutting down gracefully...`);
+      logger.info('Shutdown signal received, closing server', { signal });
       server.close(() => {
         process.exit(0);
       });
@@ -24,7 +26,9 @@ async function startServer() {
     process.on('SIGINT', () => shutdown('SIGINT'));
     process.on('SIGTERM', () => shutdown('SIGTERM'));
   } catch (error) {
-    console.error(`[MarketPulse API] Startup failed: ${error.message}`);
+    logger.error('MarketPulse API startup failed', {
+      message: error?.message || 'Unknown startup error',
+    });
     process.exit(1);
   }
 }
