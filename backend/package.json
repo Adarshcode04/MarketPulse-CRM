@@ -13,6 +13,7 @@
     "dev": "node --watch server.js",
     "test": "node --test tests/*.test.js",
     "verify:models": "node scripts/verifyModels.js",
+    "verify:backup-readiness": "node scripts/verifyBackupReadiness.js",
     "seed:admin": "node scripts/seedAdmin.js"
   },
   "dependencies": {

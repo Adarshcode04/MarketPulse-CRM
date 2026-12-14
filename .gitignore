@@ -31,3 +31,16 @@ yarn-error.log*
 # OS metadata
 .DS_Store
 Thumbs.db
+
+# MongoDB backups
+backups/
+backup/
+dump/
+*.archive
+*.archive.gz
+*.bson
+*.bson.gz
+*.gz
+*.enc
+*.gpg
+*.age
