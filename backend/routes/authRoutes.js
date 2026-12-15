@@ -1,5 +1,14 @@
-import { Router } from 'express';
-import { getProfile, login, register, updateProfile } from '../controllers/authController.js';
+import express, { Router } from 'express';
+import {
+  deleteAvatar,
+  forgotPassword,
+  getProfile,
+  login,
+  register,
+  resetPassword,
+  updateProfile,
+  uploadAvatar,
+} from '../controllers/authController.js';
 import { authenticate, authorize } from '../middleware/authMiddleware.js';
 import { createRateLimiter } from '../middleware/rateLimitMiddleware.js';
 
@@ -13,12 +22,28 @@ const authRateLimiter = createRateLimiter({
 // Public authentication routes
 router.post('/register', authRateLimiter, register);
 router.post('/login', authRateLimiter, login);
+router.post('/forgot-password', authRateLimiter, forgotPassword);
+router.post('/reset-password', authRateLimiter, resetPassword);
 
 // Protected authenticated user profile routes
 router.get('/me', authenticate, getProfile);
 router.put('/me', authenticate, updateProfile);
+router.put(
+  '/me/avatar',
+  authenticate,
+  express.raw({ type: '*/*', limit: '2mb' }),
+  uploadAvatar
+);
+router.delete('/me/avatar', authenticate, deleteAvatar);
 router.get('/profile', authenticate, getProfile);
 router.put('/profile', authenticate, updateProfile);
+router.put(
+  '/profile/avatar',
+  authenticate,
+  express.raw({ type: '*/*', limit: '2mb' }),
+  uploadAvatar
+);
+router.delete('/profile/avatar', authenticate, deleteAvatar);
 
 // Reusable RBAC verification route (Admin-only)
 router.get('/admin-check', authenticate, authorize('Admin'), (req, res) => {

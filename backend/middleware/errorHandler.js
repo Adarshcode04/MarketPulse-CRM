@@ -44,6 +44,13 @@ export function errorHandler(err, req, res, _next) {
     isOperational = true;
   }
 
+  // Oversized upload / request payload
+  if (err.type === 'entity.too.large' || err.status === 413) {
+    statusCode = 413;
+    message = 'Uploaded file or payload exceeds the maximum allowed size (2 MB).';
+    isOperational = true;
+  }
+
   if (statusCode >= 500) {
     logger.error('Unhandled server error', {
       requestId: req?.requestId || null,

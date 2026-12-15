@@ -27,6 +27,7 @@ export function sanitizeUser(user) {
     department: user.department,
     phone: user.phone,
     location: user.location,
+    avatarUrl: user.avatarUrl || '',
     joinedAt: user.joinedAt,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,

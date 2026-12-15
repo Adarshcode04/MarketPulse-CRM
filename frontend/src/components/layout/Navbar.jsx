@@ -48,6 +48,11 @@ export default function Navbar({ onOpenSidebar, notifications = [] }) {
   const [searchError, setSearchError] = useState('');
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [avatarBroken, setAvatarBroken] = useState(false);
+
+  useEffect(() => {
+    setAvatarBroken(false);
+  }, [user?.avatarUrl]);
 
   const searchRef = useRef(null);
   const desktopInputRef = useRef(null);
@@ -368,9 +373,18 @@ export default function Navbar({ onOpenSidebar, notifications = [] }) {
               aria-label={`Account menu for ${displayName}`}
               className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-lg border border-transparent hover:border-[#E2E8F0] dark:hover:border-[#263449] hover:bg-[#F8FAFC] dark:hover:bg-[#1B2940] transition-all"
             >
-              <div className="w-7 h-7 rounded-full bg-[#5B5CE2] dark:bg-[#252B55] text-white dark:text-[#A5B4FC] text-[11px] font-semibold flex items-center justify-center shrink-0">
-                {getInitials(displayName)}
-              </div>
+              {user?.avatarUrl && !avatarBroken ? (
+                <img
+                  src={user.avatarUrl}
+                  alt={displayName}
+                  onError={() => setAvatarBroken(true)}
+                  className="w-7 h-7 rounded-full object-cover border border-[#E2E8F0] dark:border-[#263449] shrink-0"
+                />
+              ) : (
+                <div className="w-7 h-7 rounded-full bg-[#5B5CE2] dark:bg-[#252B55] text-white dark:text-[#A5B4FC] text-[11px] font-semibold flex items-center justify-center shrink-0">
+                  {getInitials(displayName)}
+                </div>
+              )}
               <div className="hidden sm:block text-left">
                 <p className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-tight">
                   {displayName}

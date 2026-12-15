@@ -9,8 +9,22 @@ This document describes the **currently implemented** security controls in Marke
 ### Authentication & JWT Handling
 - **Implementation:** `backend/utils/token.js`, `backend/middleware/authMiddleware.js`, `backend/controllers/authController.js`
 - JSON Web Tokens (`jsonwebtoken`) are signed with `env.jwtSecret` and expire according to `env.jwtExpiresIn`.
-- Protected routes extract the `Authorization: Bearer <token>` header via `authenticate()`, verify the signature, look up the user in MongoDB, and reject inactive accounts.
+- Protected routes extract the `Authorization: Bearer <token>` header via `authenticate()`, verify the signature, look up the user in MongoDB, reject inactive accounts, and reject tokens issued before `user.passwordChangedAt`.
 - `sanitizeUser()` strips the `password` field before returning user objects in API responses.
+
+### Password Reset & SMTP Email Security
+- **Implementation:** `backend/utils/resetToken.js`, `backend/services/emailService.js`, `backend/controllers/authController.js`, `backend/routes/authRoutes.js`
+- `POST /api/auth/forgot-password` and `POST /api/auth/reset-password` are protected by `authRateLimiter` (`30` requests / `60` seconds).
+- Reset tokens use `crypto.randomBytes(32)` (`64` hex chars); only the SHA-256 hash and `15`-minute expiration are stored in MongoDB (`select: false`).
+- `forgotPassword` returns a generic `200` message regardless of whether the email exists (account enumeration protection), and if SMTP delivery fails for an active account, clears the unused token, logs the redacted error, and still returns the same generic `200` response.
+- `resetPassword` atomically consumes the matching unused/unexpired token (`findOneAndUpdate`), hashes the new password via `bcryptjs`, and updates `passwordChangedAt` to invalidate prior JWT sessions.
+- SMTP credentials (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`) remain strictly backend-only and are redacted by `logger.js`.
+
+### Profile Picture Upload Security (Cloudinary)
+- **Implementation:** `backend/services/cloudinaryService.js`, `backend/controllers/authController.js`, `backend/routes/authRoutes.js`
+- `PUT /api/auth/me/avatar` and `DELETE /api/auth/me/avatar` require `authenticate()` and scope all updates to `req.user._id` (users cannot modify another user's avatar).
+- `validateImageBuffer()` enforces `2 MB` size limits, allowed MIME types (`image/jpeg`, `image/png`, `image/webp`), and binary magic-byte verification.
+- Cloudinary credentials (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`) remain backend-only and are redacted by `logger.js`; only the resulting `avatarUrl` and `avatarPublicId` (`select: false`) are stored in MongoDB.
 
 ### Password Hashing
 - **Implementation:** `backend/models/User.js` (`pre('save')` hook)

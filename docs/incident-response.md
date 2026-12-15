@@ -88,3 +88,15 @@ This guide outlines containment, investigation, recovery, and verification steps
 - **Recovery & Verification:**
   1. Roll back to the last known-good commit on `main` in Render/Netlify if a recent deploy introduced the failure.
   2. Verify `/api/health` returns `200`, CORS preflight passes for `https://marketpulse-crm.netlify.app`, and login + dashboard load cleanly.
+
+---
+
+## 8. SMTP Credential Exposure or Password Reset Abuse
+
+- **Containment:**
+  1. Revoke/rotate the SMTP password or app password immediately in your SMTP provider dashboard.
+  2. Update `SMTP_PASS` in Render Environment Variables (or clear `SMTP_*` temporarily; `/api/auth/forgot-password` will safely return `503` without exposing credentials).
+- **Investigation:**
+  1. Inspect Render logs for `Failed to deliver password reset email` or bursts of `429` responses on `/api/auth/forgot-password` and `/api/auth/reset-password`.
+- **Recovery & Verification:**
+  1. Verify `passwordChangedAt` invalidates older JWT sessions after any forced password reset.

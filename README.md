@@ -563,6 +563,9 @@ Copy-Item backend\.env.example backend\.env
 | `BCRYPT_SALT_ROUNDS` | `10` | `bcryptjs` salt rounds |
 | `GEMINI_API_KEY` | *(optional)* | Leave blank to use deterministic AI fallback |
 | `GEMINI_MODEL` | `gemini-2.5-flash` | Google Gemini model identifier |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | *(optional)* | Backend SMTP configuration for password reset emails |
+| `PASSWORD_RESET_URL` | `http://localhost:5173/reset-password` | Frontend reset-password URL used in reset emails |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_FOLDER` | *(optional)* | Backend Cloudinary configuration for profile picture uploads |
 
 ### 3. Run Locally
 
@@ -626,7 +629,7 @@ The following results reflect **prior verified test runs** executed on the codeb
 
 - **Live Gemini API Unverified:** `GEMINI_API_KEY` is not configured in production, so live Google Gemini responses have not yet been tested end-to-end (deterministic fallback is active and verified).
 - **Atlas Direct Inspection & Full RBAC:** Direct Atlas collection/`Admin` counts and live `Admin` / `Sales Representative` RBAC sessions remain pending manual verification (`Sales Manager` E2E flows are verified live).
-- **Email Password Recovery:** Transactional email delivery is not configured yet (UI directs users to contact an Admin).
+- **Email Password Recovery & Cloud Avatar Upload:** Forgot/Reset Password (`nodemailer` + SHA-256 single-use tokens) and Cloudinary profile picture upload/removal are implemented and verified offline, but live `SMTP_*` and `CLOUDINARY_*` credentials are not yet configured in production.
 - **In-Memory Rate Limiter & Cold Starts:** Suitable for single-instance student/academic deployments; Render Free tier spins down after ~15 min idle (~30–50s cold start).
 
 ---

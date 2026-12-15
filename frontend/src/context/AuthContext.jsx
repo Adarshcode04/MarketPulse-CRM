@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AuthContext } from './authContextObject';
+import { authService } from '../services/authService';
 import {
   apiClient,
   clearStoredToken,
@@ -103,6 +104,22 @@ export function AuthProvider({ children }) {
     return res?.user || null;
   }, []);
 
+  const uploadAvatar = useCallback(async (file) => {
+    const res = await authService.uploadAvatar(file);
+    if (res?.user) {
+      setUser(res.user);
+    }
+    return res?.user || null;
+  }, []);
+
+  const removeAvatar = useCallback(async () => {
+    const res = await authService.removeAvatar();
+    if (res?.user) {
+      setUser(res.user);
+    }
+    return res?.user || null;
+  }, []);
+
   const value = useMemo(
     () => ({
       user,
@@ -115,9 +132,23 @@ export function AuthProvider({ children }) {
       logout,
       refreshProfile,
       updateProfile,
+      uploadAvatar,
+      removeAvatar,
       setAuthError,
     }),
-    [user, loading, authError, explicitLogout, login, register, logout, refreshProfile, updateProfile]
+    [
+      user,
+      loading,
+      authError,
+      explicitLogout,
+      login,
+      register,
+      logout,
+      refreshProfile,
+      updateProfile,
+      uploadAvatar,
+      removeAvatar,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

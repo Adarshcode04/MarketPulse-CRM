@@ -31,6 +31,23 @@ const env = {
   bcryptSaltRounds: Number(process.env.BCRYPT_SALT_ROUNDS) || 10,
   geminiApiKey: process.env.GEMINI_API_KEY || '',
   geminiModel: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+  smtpHost: (process.env.SMTP_HOST || '').trim(),
+  smtpPort: Number(process.env.SMTP_PORT) || 587,
+  smtpSecure:
+    String(process.env.SMTP_SECURE || '').toLowerCase() === 'true' ||
+    Number(process.env.SMTP_PORT) === 465,
+  smtpUser: (process.env.SMTP_USER || '').trim(),
+  smtpPass: process.env.SMTP_PASS || '',
+  smtpFrom: (process.env.SMTP_FROM || process.env.SMTP_USER || '').trim(),
+  passwordResetUrl: (
+    process.env.PASSWORD_RESET_URL || 'http://localhost:5173/reset-password'
+  )
+    .trim()
+    .replace(/\/+$/, ''),
+  cloudinaryCloudName: (process.env.CLOUDINARY_CLOUD_NAME || '').trim(),
+  cloudinaryApiKey: (process.env.CLOUDINARY_API_KEY || '').trim(),
+  cloudinaryApiSecret: process.env.CLOUDINARY_API_SECRET || '',
+  cloudinaryFolder: (process.env.CLOUDINARY_FOLDER || 'marketpulse/avatars').trim(),
 };
 
 /**

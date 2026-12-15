@@ -20,6 +20,7 @@ The backend uses `backend/utils/logger.js` to emit structured, single-line logs 
 ### Automatic Sensitive Data Redaction
 `redactSensitive()` in `backend/utils/logger.js` automatically masks:
 - Passwords (`password`, `currentPassword`, `newPassword`, `confirmPassword`)
+- Reset tokens & SMTP secrets (`resetToken`, `smtpUser`, `smtpPass`)
 - JWTs / Bearer tokens (`Authorization`, `token`, `jwt`, `eyJ...` strings)
 - Cookies (`cookie`, `set-cookie`)
 - Database connection strings (`mongodb://...`, `mongodb+srv://...`, `mongoUri`)

@@ -70,9 +70,34 @@ const userSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    avatarUrl: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    avatarPublicId: {
+      type: String,
+      trim: true,
+      select: false,
+      default: '',
+    },
     joinedAt: {
       type: Date,
       default: Date.now,
+    },
+    resetPasswordTokenHash: {
+      type: String,
+      select: false,
+      default: null,
+    },
+    resetPasswordExpiresAt: {
+      type: Date,
+      select: false,
+      default: null,
+    },
+    passwordChangedAt: {
+      type: Date,
+      default: null,
     },
   },
   {

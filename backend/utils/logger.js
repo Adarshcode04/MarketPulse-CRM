@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 
 const SENSITIVE_KEY_PATTERN =
-  /^(password|currentpassword|newpassword|confirmpassword|token|jwt|authorization|cookie|set-cookie|apikey|geminiapikey|mongouri|jwtsecret|secret)$/i;
+  /^(password|currentpassword|newpassword|confirmpassword|resettoken|token|jwt|authorization|cookie|set-cookie|apikey|geminiapikey|smtppass|smtpuser|cloudinaryapisecret|cloudinaryapikey|mongouri|jwtsecret|secret)$/i;
 
 export function createRequestId() {
   return crypto.randomUUID();

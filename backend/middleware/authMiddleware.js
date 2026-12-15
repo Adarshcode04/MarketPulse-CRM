@@ -37,6 +37,16 @@ export async function authenticate(req, _res, next) {
       return next(new ApiError(403, 'Account is inactive. Contact an administrator.'));
     }
 
+    if (
+      user.passwordChangedAt &&
+      decoded.iat &&
+      decoded.iat * 1000 < new Date(user.passwordChangedAt).getTime() - 1000
+    ) {
+      return next(
+        new ApiError(401, 'Session expired after password change. Please sign in again.')
+      );
+    }
+
     req.user = user;
     next();
   } catch (error) {

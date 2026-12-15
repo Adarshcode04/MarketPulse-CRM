@@ -38,6 +38,9 @@ See [`backend/.env.example`](../backend/.env.example) for template names.
 | `BCRYPT_SALT_ROUNDS` | Optional | `bcryptjs` hashing cost factor (default `10`) |
 | `GEMINI_API_KEY` | Optional | Server-only Google Gemini API key (never expose in `VITE_*`; deterministic fallback runs if omitted) |
 | `GEMINI_MODEL` | Optional | Gemini model identifier (default `gemini-2.5-flash`) |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Optional | Backend-only SMTP settings for password reset emails |
+| `PASSWORD_RESET_URL` | Optional | Deployed reset page URL (`https://marketpulse-crm.netlify.app/reset-password`) |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_FOLDER` | Optional | Backend-only Cloudinary settings for profile picture uploads |
 
 ### Frontend (Netlify Build Environment / `frontend/.env`)
 See [`frontend/.env.example`](../frontend/.env.example).

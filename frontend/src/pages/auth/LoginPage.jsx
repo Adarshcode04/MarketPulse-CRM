@@ -5,6 +5,7 @@ import Input from '../../components/common/Input';
 import Button from '../../components/common/Button';
 import Modal from '../../components/common/Modal';
 import { useAuth } from '../../hooks/useAuth';
+import { authService } from '../../services/authService';
 import { isValidEmail } from '../../utils/validators';
 
 export default function LoginPage() {
@@ -25,6 +26,8 @@ export default function LoginPage() {
   const [forgotOpen, setForgotOpen] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
   const [forgotNotice, setForgotNotice] = useState('');
+  const [forgotError, setForgotError] = useState('');
+  const [forgotSubmitting, setForgotSubmitting] = useState(false);
 
   const destination = location.state?.from?.pathname || '/dashboard';
 
@@ -65,15 +68,29 @@ export default function LoginPage() {
     }
   };
 
-  const handleForgotSubmit = (event) => {
+  const handleForgotSubmit = async (event) => {
     event.preventDefault();
+    if (forgotSubmitting) return;
     if (!isValidEmail(forgotEmail)) {
-      setForgotNotice('Please enter a valid email address.');
+      setForgotError('Please enter a valid email address.');
+      setForgotNotice('');
       return;
     }
-    setForgotNotice(
-      'Password recovery email delivery is not configured yet. Contact an administrator if you need a password reset.'
-    );
+
+    setForgotError('');
+    setForgotNotice('');
+    setForgotSubmitting(true);
+    try {
+      const res = await authService.forgotPassword(forgotEmail.trim());
+      setForgotNotice(
+        res?.message ||
+          'If an active account exists for that email, password reset instructions have been sent.'
+      );
+    } catch (err) {
+      setForgotError(err.message || 'Unable to send password reset email right now.');
+    } finally {
+      setForgotSubmitting(false);
+    }
   };
 
   return (
@@ -176,12 +193,21 @@ export default function LoginPage() {
         isOpen={forgotOpen}
         onClose={() => setForgotOpen(false)}
         title="Reset Password"
-        subtitle="Password recovery email delivery is not configured yet."
+        subtitle="Enter your work email to receive a single-use password reset link."
         size="sm"
         footer={
-          <Button variant="secondary" onClick={() => setForgotOpen(false)}>
-            Close
-          </Button>
+          <div className="flex items-center justify-between w-full">
+            <Link
+              to="/forgot-password"
+              onClick={() => setForgotOpen(false)}
+              className="text-xs font-medium text-[#5B5CE2] dark:text-[#818CF8] hover:underline"
+            >
+              Open full recovery page
+            </Link>
+            <Button variant="secondary" onClick={() => setForgotOpen(false)}>
+              Close
+            </Button>
+          </div>
         }
       >
         <form onSubmit={handleForgotSubmit} className="space-y-4">
@@ -189,17 +215,31 @@ export default function LoginPage() {
             label="Account Email"
             type="email"
             value={forgotEmail}
-            onChange={(e) => setForgotEmail(e.target.value)}
+            onChange={(e) => {
+              setForgotEmail(e.target.value);
+              setForgotError('');
+            }}
             placeholder="you@company.com"
             required
           />
+          {forgotError && (
+            <p
+              role="alert"
+              className="text-xs text-rose-700 dark:text-[#FB7185] bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 rounded-lg p-3"
+            >
+              {forgotError}
+            </p>
+          )}
           {forgotNotice && (
-            <p className="text-xs text-[#475569] dark:text-[#CBD5E1] bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-[#263449] rounded-lg p-3">
+            <p
+              role="status"
+              className="text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 rounded-lg p-3"
+            >
               {forgotNotice}
             </p>
           )}
-          <Button type="submit" className="w-full">
-            Request Reset Link
+          <Button type="submit" className="w-full" disabled={forgotSubmitting}>
+            {forgotSubmitting ? 'Sending Reset Link...' : 'Request Reset Link'}
           </Button>
         </form>
       </Modal>
