@@ -89,6 +89,18 @@ npm run build
 
 ## 6. Verified Production QA & Security Status (Phases 13–14)
 
+---
+
+## 7. Profile Picture & Cloudinary Integration
+
+- **Backend Endpoints:** `PUT /api/auth/me/avatar` and `DELETE /api/auth/me/avatar` (aliases `/api/auth/profile/avatar`), protected by JWT `authenticate()` and scoped strictly to `req.user._id`.
+- **File Restrictions:** Allows `image/jpeg`, `image/png`, and `image/webp` up to `2 MB`, verified by both declared MIME type and binary magic bytes in [`backend/services/cloudinaryService.js`](../backend/services/cloudinaryService.js).
+- **Security Controls:** Cloudinary credentials (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_FOLDER=marketpulse/avatars`) remain backend-only; only `avatarUrl` and `avatarPublicId` (`select: false`) are stored in MongoDB, and replaced/removed images are cleaned up via Cloudinary's signed destroy API.
+- **Troubleshooting:**
+  - `503 Service Unavailable`: `CLOUDINARY_*` environment variables are missing on Render.
+  - `400 Bad Request`: Unsupported MIME type, spoofed file signature, or empty payload.
+  - `413 Payload Too Large`: Uploaded file exceeds `2 MB`.
+
 - **Infrastructure & Health (`PASS`):**
   - `GET https://marketpulse-crm.netlify.app/` and SPA routes (`/dashboard`, `/campaigns`) return HTTP `200`.
   - `GET https://marketpulse-crm-api.onrender.com/api/health` returns HTTP `200` (`status: "ok"`, `environment: "production"`, `database.status: "connected"`).

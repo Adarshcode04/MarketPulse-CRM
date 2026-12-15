@@ -42,12 +42,30 @@ export default function ProfilePage() {
   const [avatarError, setAvatarError] = useState('');
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [avatarBroken, setAvatarBroken] = useState(false);
+  const [pendingAvatarFile, setPendingAvatarFile] = useState(null);
+  const [pendingAvatarPreview, setPendingAvatarPreview] = useState('');
 
   useEffect(() => {
     setAvatarBroken(false);
   }, [user?.avatarUrl]);
 
-  const handleAvatarSelected = async (event) => {
+  useEffect(() => {
+    return () => {
+      if (pendingAvatarPreview) {
+        URL.revokeObjectURL(pendingAvatarPreview);
+      }
+    };
+  }, [pendingAvatarPreview]);
+
+  const clearPendingAvatar = () => {
+    if (pendingAvatarPreview) {
+      URL.revokeObjectURL(pendingAvatarPreview);
+    }
+    setPendingAvatarFile(null);
+    setPendingAvatarPreview('');
+  };
+
+  const handleAvatarSelected = (event) => {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file || avatarBusy) return;
@@ -64,11 +82,21 @@ export default function ProfilePage() {
       return;
     }
 
+    clearPendingAvatar();
+    setAvatarError('');
+    setAvatarNotice('');
+    setPendingAvatarFile(file);
+    setPendingAvatarPreview(URL.createObjectURL(file));
+  };
+
+  const handleAvatarUploadConfirm = async () => {
+    if (!pendingAvatarFile || avatarBusy) return;
     setAvatarError('');
     setAvatarNotice('');
     setAvatarBusy(true);
     try {
-      await uploadAvatar(file);
+      await uploadAvatar(pendingAvatarFile);
+      clearPendingAvatar();
       setAvatarNotice('Profile picture updated successfully.');
     } catch (err) {
       setAvatarError(err.message || 'Unable to upload profile picture.');
@@ -219,7 +247,13 @@ export default function ProfilePage() {
         <Card title="Account Identity">
           <div className="flex flex-col items-center text-center py-3">
             <div className="relative">
-              {user?.avatarUrl && !avatarBroken ? (
+              {pendingAvatarPreview ? (
+                <img
+                  src={pendingAvatarPreview}
+                  alt="Selected profile picture preview"
+                  className="w-24 h-24 rounded-full object-cover border-2 border-[#5B5CE2] dark:border-[#818CF8] shadow-sm"
+                />
+              ) : user?.avatarUrl && !avatarBroken ? (
                 <img
                   src={user.avatarUrl}
                   alt={profile.name || 'Profile avatar'}
@@ -251,29 +285,53 @@ export default function ProfilePage() {
               </button>
             </div>
 
-            <div className="mt-3 flex items-center gap-2">
-              <Button
-                type="button"
-                size="sm"
-                variant="secondary"
-                disabled={avatarBusy}
-                onClick={() => avatarInputRef.current?.click()}
-              >
-                {avatarBusy ? 'Working...' : user?.avatarUrl ? 'Change Photo' : 'Upload Photo'}
-              </Button>
-              {user?.avatarUrl && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  disabled={avatarBusy}
-                  onClick={handleAvatarRemove}
-                  aria-label="Remove profile photo"
-                  className="text-rose-600 dark:text-[#FB7185] hover:bg-rose-50 dark:hover:bg-rose-500/10"
-                >
-                  <Trash2 className="w-3.5 h-3.5 mr-1" />
-                  Remove
-                </Button>
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+              {pendingAvatarFile ? (
+                <>
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={avatarBusy}
+                    onClick={handleAvatarUploadConfirm}
+                  >
+                    {avatarBusy ? 'Uploading...' : 'Save Photo'}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    disabled={avatarBusy}
+                    onClick={clearPendingAvatar}
+                  >
+                    Cancel
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    disabled={avatarBusy}
+                    onClick={() => avatarInputRef.current?.click()}
+                  >
+                    {avatarBusy ? 'Working...' : user?.avatarUrl ? 'Change Photo' : 'Upload Photo'}
+                  </Button>
+                  {user?.avatarUrl && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      disabled={avatarBusy}
+                      onClick={handleAvatarRemove}
+                      aria-label="Remove profile photo"
+                      className="text-rose-600 dark:text-[#FB7185] hover:bg-rose-50 dark:hover:bg-rose-500/10"
+                    >
+                      <Trash2 className="w-3.5 h-3.5 mr-1" />
+                      Remove
+                    </Button>
+                  )}
+                </>
               )}
             </div>
 
